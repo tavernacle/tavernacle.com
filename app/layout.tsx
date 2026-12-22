@@ -32,11 +32,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : "https://www.tavernacle.com",
-  ),
+  // Always the www site: VERCEL_PROJECT_PRODUCTION_URL can name another
+  // attached domain (it once made api.tavernacle.com every page's canonical).
+  metadataBase: new URL(siteConfig.url),
   title: {
     default: "Tavernacle Social Club | Dueling Piano Bar Downtown SLC",
     template: "%s | Tavernacle Social Club",
