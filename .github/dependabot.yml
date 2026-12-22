@@ -22,3 +22,8 @@ updates:
       # Keep Node types in step with the runtime in .nvmrc; bump both together.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # "typescript" is aliased to @typescript/typescript6 (TS 6 API) for typescript-eslint
+      # and Next; the real compiler is TS 7 under "@typescript/native". Drop the alias once
+      # typescript-eslint supports TS 7 (typescript-eslint/typescript-eslint#10940).
+      - dependency-name: "@typescript/typescript6"
+        update-types: ["version-update:semver-major"]
