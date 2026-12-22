@@ -3,7 +3,6 @@
 import { useState, useSyncExternalStore } from "react";
 import {
   Calendar as CalendarIcon,
-  Clock,
   Music,
   ChevronLeft,
   ChevronRight,
@@ -24,349 +23,154 @@ export interface CalendarEvent {
   location?: string;
 }
 
-const noop = () => () => {};
-
 interface GroupedEvents {
-  [date: string]: CalendarEvent[];
+  [dayKey: string]: CalendarEvent[];
+}
+
+// Times are the venue's (Mountain Time), the same on the server and in every
+// browser, so the schedule renders fully in the HTML, without JavaScript.
+const TIME_ZONE = "America/Denver";
+
+const dayKeyFormat = new Intl.DateTimeFormat("en-CA", {
+  timeZone: TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+const timeFormat = new Intl.DateTimeFormat("en-US", {
+  timeZone: TIME_ZONE,
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+});
+
+/** YYYY-MM-DD of an instant, in Mountain Time. */
+const dayKey = (time: number | string) => dayKeyFormat.format(new Date(time));
+
+/** Shifts a YYYY-MM-DD day by whole days. */
+const addDays = (key: string, days: number) => {
+  const date = new Date(`${key}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+};
+
+/** Formats a YYYY-MM-DD day as a label; the day is already Mountain Time. */
+const formatDay = (key: string, options: Intl.DateTimeFormatOptions) =>
+  new Date(`${key}T12:00:00Z`).toLocaleDateString("en-US", {
+    ...options,
+    timeZone: "UTC",
+  });
+
+/** The day an event starts on; all-day events carry their date as is. */
+const eventDay = (event: CalendarEvent) =>
+  event.start.dateTime ? dayKey(event.start.dateTime) : event.start.date;
+
+/** True once an event is over. All-day end dates are exclusive. */
+const hasEnded = (event: CalendarEvent, now: number) => {
+  if (event.end.dateTime) return new Date(event.end.dateTime).getTime() < now;
+  if (event.end.date) return dayKey(now) >= event.end.date;
+  return false;
+};
+
+const isHappening = (event: CalendarEvent, now: number) =>
+  !!event.start.dateTime &&
+  !!event.end.dateTime &&
+  new Date(event.start.dateTime).getTime() <= now &&
+  now <= new Date(event.end.dateTime).getTime();
+
+/** Hour and AM/PM of a start time, e.g. ["9", "PM"]. */
+const timeParts = (dateTime: string) => {
+  const parts = timeFormat.formatToParts(new Date(dateTime));
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return [part("hour"), part("dayPeriod")];
+};
+
+// The browser's clock, ticking each minute so "happening now" stays current.
+let clientNow = 0;
+const subscribeClock = (onTick: () => void) => {
+  const id = setInterval(() => {
+    clientNow = Date.now();
+    onTick();
+  }, 60_000);
+  return () => clearInterval(id);
+};
+const getClientNow = () => clientNow || (clientNow = Date.now());
+
+function groupByDay(events: CalendarEvent[]): GroupedEvents {
+  const grouped: GroupedEvents = {};
+  for (const event of events) {
+    const key = eventDay(event);
+    if (!key) continue;
+    (grouped[key] ??= []).push(event);
+  }
+  // Timed events in start order, all-day events last.
+  for (const key of Object.keys(grouped)) {
+    grouped[key].sort((a, b) => {
+      if (!a.start.dateTime !== !b.start.dateTime) return a.start.dateTime ? -1 : 1;
+      return (
+        new Date(a.start.dateTime || a.start.date || 0).getTime() -
+        new Date(b.start.dateTime || b.start.date || 0).getTime()
+      );
+    });
+  }
+  return grouped;
 }
 
 // Events come from the server with the page, not from a fetch in the browser:
 // a page kept open (or restored by Back) across a deploy then still has data
-// in the shape its own code expects. Rendering waits until mount because dates
-// are shown in the visitor's timezone and "this week" depends on their clock.
+// in the shape its own code expects. The server renders as of renderedAt; the
+// browser then switches to its own clock, so past events and "happening now"
+// are current without making the HTML depend on JavaScript.
 export default function Calendar({
   events,
+  renderedAt,
   unavailable = false,
 }: {
   events: CalendarEvent[];
+  renderedAt: number;
   unavailable?: boolean;
 }) {
-  // false while rendering on the server and hydrating, true after.
-  const mounted = useSyncExternalStore(
-    noop,
-    () => true,
-    () => false,
-  );
+  const now = useSyncExternalStore(subscribeClock, getClientNow, () => renderedAt);
   const [currentWeek, setCurrentWeek] = useState(0);
 
   // Scroll to top of calendar section, including the date header
   const scrollToTop = () => {
-    // Find the week title header (the date range display)
     const weekHeader = document.querySelector("[data-week-header]");
     const calendarSection = document.querySelector("[data-calendar-section]");
     const scheduleHeader = document.querySelector("h1");
-
-    // Priority: week header > calendar section > page header
     const targetElement = weekHeader || calendarSection || scheduleHeader;
 
     if (targetElement) {
-      // Get the element's position
-      const elementRect = targetElement.getBoundingClientRect();
-      const currentScrollY = window.scrollY;
-      const targetY = currentScrollY + elementRect.top;
-
-      // Offset for fixed header (adjust this value based on your header height)
-      const headerOffset = 120; // Adjust this value as needed
-      const finalScrollY = Math.max(0, targetY - headerOffset);
-
-      window.scrollTo({
-        top: finalScrollY,
-        behavior: "smooth",
-      });
+      const targetY = window.scrollY + targetElement.getBoundingClientRect().top;
+      const headerOffset = 120; // fixed header height
+      window.scrollTo({ top: Math.max(0, targetY - headerOffset), behavior: "smooth" });
     } else {
-      // Fallback: scroll to top of page
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
-  // Helper function to change week and scroll
   const changeWeek = (newWeek: number) => {
     setCurrentWeek(newWeek);
     // Small delay to ensure state update, then scroll
-    setTimeout(() => {
-      scrollToTop();
-    }, 100);
+    setTimeout(scrollToTop, 100);
   };
 
-  // Group events by date
-  const groupEventsByDate = (events: CalendarEvent[]): GroupedEvents => {
-    const grouped: GroupedEvents = {};
-    events.forEach((event) => {
-      const startDateTime = event.start.dateTime || event.start.date;
-      if (!startDateTime) return;
+  // Week 0 is today plus the next 6 days; later weeks are the following days
+  // that have events, 7 at a time.
+  const todayKey = dayKey(now);
+  const nextWeekKey = addDays(todayKey, 7);
+  const grouped = groupByDay(events.filter((event) => !hasEnded(event, now)));
+  const days = Object.keys(grouped).sort();
+  const futureDays = days.filter((key) => key >= nextWeekKey);
+  const totalUpcomingWeeks = 1 + Math.ceil(futureDays.length / 7);
 
-      const date = new Date(startDateTime);
-      // Use local date for grouping, not UTC date
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, "0");
-      const day = String(date.getDate()).padStart(2, "0");
-      const dateKey = `${year}-${month}-${day}`; // YYYY-MM-DD in local timezone
-
-      if (!grouped[dateKey]) {
-        grouped[dateKey] = [];
-      }
-      grouped[dateKey].push(event);
-    });
-
-    // Sort events within each day by start time
-    Object.keys(grouped).forEach((dateKey) => {
-      grouped[dateKey].sort((a, b) => {
-        const aTime = a.start.dateTime || a.start.date || "";
-        const bTime = b.start.dateTime || b.start.date || "";
-        const aIsAllDay = !a.start.dateTime;
-        const bIsAllDay = !b.start.dateTime;
-
-        // If one is all-day and the other isn't, put all-day events last
-        if (aIsAllDay && !bIsAllDay) return 1;
-        if (!aIsAllDay && bIsAllDay) return -1;
-
-        // Otherwise sort by time
-        return new Date(aTime).getTime() - new Date(bTime).getTime();
-      });
-    });
-
-    return grouped;
-  };
-
-  // Filter out past events (before today), but keep all events for today
-  const filterUpcomingEvents = (events: CalendarEvent[]): CalendarEvent[] => {
-    const now = new Date();
-
-    return events.filter((event) => {
-      const endDateTime = event.end.dateTime || event.end.date;
-      if (!endDateTime) return false;
-
-      const eventEnd = new Date(endDateTime);
-
-      // Include events that haven't ended yet
-      return eventEnd >= now;
-    });
-  };
-
-  // Check if an event is currently happening
-  const isEventHappeningNow = (event: CalendarEvent): boolean => {
-    const now = new Date();
-    const startDateTime = event.start.dateTime;
-    const endDateTime = event.end.dateTime;
-
-    if (!startDateTime || !endDateTime) return false;
-
-    const start = new Date(startDateTime);
-    const end = new Date(endDateTime);
-
-    return now >= start && now <= end;
-  };
-
-  // Check if an event has passed (ended before now)
-  const isEventPast = (event: CalendarEvent): boolean => {
-    const now = new Date();
-    const endDateTime = event.end.dateTime || event.end.date;
-
-    if (!endDateTime) return false;
-
-    const end = new Date(endDateTime);
-    return now > end;
-  };
-
-  // Get events for current week, filtered for upcoming only
-  const getWeekEvents = (
-    events: CalendarEvent[],
-    weekOffset: number
-  ): {
-    events: GroupedEvents;
-    startDate: Date;
-    endDate: Date;
-    isCurrentWeek: boolean;
-  } | null => {
-    // First filter out past events
-    const upcomingEvents =
-      weekOffset === 0 ? filterUpcomingEvents(events) : events;
-    const grouped = groupEventsByDate(upcomingEvents);
-    const sortedDates = Object.keys(grouped).sort();
-
-    if (sortedDates.length === 0) return null;
-
-    // For week 0, start from today and show upcoming events
-    if (weekOffset === 0) {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0); // Start of today
-      const nextWeek = new Date(today);
-      nextWeek.setDate(today.getDate() + 7);
-
-      const currentWeekEvents: GroupedEvents = {};
-      let hasEvents = false;
-
-      sortedDates.forEach((dateKey) => {
-        // Parse dateKey as local date (YYYY-MM-DD)
-        const [year, month, day] = dateKey.split("-").map(Number);
-        const eventDate = new Date(year, month - 1, day);
-
-        if (eventDate >= today && eventDate < nextWeek) {
-          currentWeekEvents[dateKey] = grouped[dateKey];
-          hasEvents = true;
-        }
-      });
-
-      if (!hasEvents) return null;
-
-      return {
-        events: currentWeekEvents,
-        startDate: today,
-        endDate: nextWeek,
-        isCurrentWeek: true,
-      };
-    }
-
-    // For other weeks, use the original logic but offset by 1 since week 0 is "current"
-    const adjustedOffset = weekOffset - 1;
-    const weeksData: {
-      events: GroupedEvents;
-      startDate: Date;
-      endDate: Date;
-    }[] = [];
-    let currentWeekData: GroupedEvents = {};
-    let weekStartDate: Date | null = null;
-    let weekEndDate: Date | null = null;
-    let dayCount = 0;
-
-    // Skip events that are in the current week (already shown in week 0)
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const nextWeek = new Date(today);
-    nextWeek.setDate(today.getDate() + 7);
-
-    const futureEvents = sortedDates.filter((dateKey) => {
-      const [year, month, day] = dateKey.split("-").map(Number);
-      const eventDate = new Date(year, month - 1, day);
-      return eventDate >= nextWeek;
-    });
-
-    futureEvents.forEach((dateKey) => {
-      const [year, month, day] = dateKey.split("-").map(Number);
-      const dateObj = new Date(year, month - 1, day);
-      if (!weekStartDate) weekStartDate = dateObj;
-      weekEndDate = dateObj;
-
-      currentWeekData[dateKey] = grouped[dateKey];
-      dayCount++;
-
-      if (dayCount === 7) {
-        weeksData.push({
-          events: currentWeekData,
-          startDate: weekStartDate,
-          endDate: weekEndDate,
-        });
-        currentWeekData = {};
-        weekStartDate = null;
-        weekEndDate = null;
-        dayCount = 0;
-      }
-    });
-
-    // Add remaining days as the last week
-    if (dayCount > 0 && weekStartDate && weekEndDate) {
-      weeksData.push({
-        events: currentWeekData,
-        startDate: weekStartDate,
-        endDate: weekEndDate,
-      });
-    }
-
-    const result = weeksData[adjustedOffset] || null;
-    return result ? { ...result, isCurrentWeek: false } : null;
-  };
-
-  const formatDate = (dateString: string) => {
-    // dateString is in YYYY-MM-DD format (local date)
-    // Parse it as local date, not UTC
-    const [year, month, day] = dateString.split("-").map(Number);
-    const date = new Date(year, month - 1, day);
-    return date.toLocaleDateString("en-US", {
-      weekday: "long",
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-    });
-  };
-
-  const formatWeekRange = (startDate: Date, endDate: Date) => {
-    const start = startDate.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-    });
-    const end = endDate.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-    });
-    return `${start} - ${end}`;
-  };
-
-  const formatTime = (dateString: string | undefined) => {
-    if (!dateString) return "";
-    const date = new Date(dateString);
-    return date.toLocaleTimeString("en-US", {
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    });
-  };
-
-  const getDayOfWeek = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", { weekday: "short" });
-  };
-
-  const getDay = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.getDate().toString();
-  };
-
-  const getMonth = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", { month: "short" }).toUpperCase();
-  };
-
-  if (!mounted) {
-    return (
-      <div className="space-y-8">
-        {/* Week Title Skeleton */}
-        <div className="border-b border-white/20 pb-4">
-          <div className="h-7 bg-linear-to-r from-white/10 to-white/5 rounded-lg w-48 mb-2 animate-pulse"></div>
-          <div className="h-4 bg-linear-to-r from-white/10 to-white/5 rounded-lg w-24 animate-pulse"></div>
-        </div>
-
-        {/* Event Skeletons - matching actual structure with more visible styling */}
-        {[1, 2, 3].map((i) => (
-          <div key={i} className="space-y-3">
-            {/* Date Header Skeleton */}
-            <div className="flex items-baseline gap-3 border-b border-white/10 pb-2">
-              <div className="h-6 bg-linear-to-r from-white/15 to-white/5 rounded-lg w-40 sm:w-48 animate-pulse"></div>
-              <div className="h-px flex-1 bg-linear-to-r from-white/10 to-transparent"></div>
-            </div>
-
-            {/* Event Card Skeleton - More visible on mobile */}
-            <div className="relative bg-linear-to-br from-white/10 to-white/5 backdrop-blur-sm rounded-xl border border-white/20 shadow-lg">
-              {/* More prominent accent line */}
-              <div className="absolute left-0 top-0 bottom-0 w-1 bg-linear-to-b from-[#f7931e]/50 to-[#ff6b35]/30 animate-pulse"></div>
-
-              <div className="flex gap-4 p-5 pl-6">
-                {/* Time Badge Skeleton - More visible */}
-                <div className="shrink-0">
-                  <div className="w-16 h-16 rounded-lg bg-linear-to-br from-white/15 to-white/5 border border-white/20 animate-pulse"></div>
-                </div>
-
-                {/* Event Details Skeleton - More visible */}
-                <div className="flex-1 min-w-0 flex flex-col justify-center space-y-3">
-                  <div className="h-5 bg-linear-to-r from-white/20 to-white/5 rounded-lg w-3/4 animate-pulse"></div>
-                  <div className="h-4 bg-linear-to-r from-white/15 to-white/5 rounded-lg w-full animate-pulse"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-  }
+  const weekDays =
+    currentWeek === 0
+      ? days.filter((key) => key >= todayKey && key < nextWeekKey)
+      : futureDays.slice((currentWeek - 1) * 7, currentWeek * 7);
+  const isCurrentWeek = currentWeek === 0;
+  const hasNextWeek = currentWeek < totalUpcomingWeeks - 1;
+  const hasPrevWeek = currentWeek > 0;
 
   if (unavailable) {
     return (
@@ -388,8 +192,7 @@ export default function Calendar({
     );
   }
 
-  const weekData = getWeekEvents(events, currentWeek);
-  if (!weekData) {
+  if (weekDays.length === 0) {
     return (
       <div className="text-center py-20">
         <Music className="w-12 h-12 text-[#f7931e] mx-auto mb-4" />
@@ -402,26 +205,6 @@ export default function Calendar({
     );
   }
 
-  const { events: weekEvents, startDate, endDate, isCurrentWeek } = weekData;
-  const sortedDates = Object.keys(weekEvents).sort();
-
-  // Calculate total weeks more accurately - count actual weeks with events
-  const upcomingEvents = filterUpcomingEvents(events);
-  const grouped = groupEventsByDate(upcomingEvents);
-
-  // Week 0 is current week, then we need to count future weeks
-  const today = new Date();
-  const nextWeek = new Date(today);
-  nextWeek.setDate(today.getDate() + 7);
-
-  const futureEventDates = Object.keys(grouped).filter(
-    (date) => new Date(date) >= nextWeek
-  );
-
-  // Total weeks = 1 (current) + future weeks (rounded up)
-  const totalUpcomingWeeks = 1 + Math.ceil(futureEventDates.length / 7);
-  const hasNextWeek = currentWeek < totalUpcomingWeeks - 1;
-  const hasPrevWeek = currentWeek > 0;
 
   return (
     <div className="space-y-8" data-calendar-section>
@@ -434,14 +217,11 @@ export default function Calendar({
           <h2 className="text-xl font-bold text-[#f7931e] mb-1">
             {isCurrentWeek
               ? "Today & Upcoming"
-              : formatWeekRange(startDate, endDate)}
+              : `${formatDay(weekDays[0], { month: "short", day: "numeric" })} - ${formatDay(weekDays[weekDays.length - 1], { month: "short", day: "numeric" })}`}
           </h2>
           <p className="text-foreground/50 text-sm">
-            {sortedDates.reduce(
-              (acc, date) => acc + weekEvents[date].length,
-              0
-            )}{" "}
-            events
+            {weekDays.reduce((count, key) => count + grouped[key].length, 0)}{" "}
+            events · Mountain Time
           </p>
         </div>
         {currentWeek !== 0 && (
@@ -456,113 +236,109 @@ export default function Calendar({
       </div>
 
       {/* Events Grouped by Date */}
-      {sortedDates.length === 0 ? (
-        <div className="text-center py-12 glass-effect rounded-xl">
-          <Music className="w-12 h-12 text-[#f7931e] mx-auto mb-4" />
-          <p className="text-foreground/60">No events this week.</p>
-        </div>
-      ) : (
-        <div className="space-y-8">
-          {sortedDates.map((dateKey) => (
-            <div key={dateKey} className="space-y-3">
-              {/* Date Header - Simple */}
-              <div className="flex items-baseline gap-3 border-b border-white/5 pb-2">
-                <h3 className="text-lg font-bold text-foreground">
-                  {formatDate(dateKey)}
-                </h3>
-                <div className="h-px flex-1 bg-linear-to-r from-white/10 to-transparent"></div>
-              </div>
+      <div className="space-y-8">
+        {weekDays.map((dateKey) => (
+          <div key={dateKey} className="space-y-3">
+            {/* Date Header - Simple */}
+            <div className="flex items-baseline gap-3 border-b border-white/5 pb-2">
+              <h3 className="text-lg font-bold text-foreground">
+                {formatDay(dateKey, {
+                  weekday: "long",
+                  month: "long",
+                  day: "numeric",
+                  year: "numeric",
+                })}
+              </h3>
+              <div className="h-px flex-1 bg-linear-to-r from-white/10 to-transparent"></div>
+            </div>
 
-              {/* Events for this date */}
-              <div className="space-y-3">
-                {weekEvents[dateKey].map((event) => {
-                  const startDateTime =
-                    event.start.dateTime || event.start.date;
-                  const isAllDay = !event.start.dateTime;
-                  const isHappeningNow = isEventHappeningNow(event);
-                  const isPast = isEventPast(event);
+            {/* Events for this date */}
+            <div className="space-y-3">
+              {grouped[dateKey].map((event) => {
+                const startDateTime = event.start.dateTime;
+                const isHappeningNow = isHappening(event, now);
+                const [hour, dayPeriod] = startDateTime
+                  ? timeParts(startDateTime)
+                  : [];
 
-                  return (
+                return (
+                  <div
+                    key={event.id}
+                    className="group relative bg-linear-to-br from-white/5 to-white/2 backdrop-blur-sm rounded-xl border border-white/10"
+                  >
+                    {/* Subtle accent line */}
                     <div
-                      key={event.id}
-                      className={`group relative bg-linear-to-br from-white/5 to-white/2 backdrop-blur-sm rounded-xl border border-white/10 transition-opacity ${
-                        isPast ? "opacity-40" : ""
-                      }`}
-                    >
-                      {/* Subtle accent line */}
-                      <div
-                        className={`absolute left-0 top-0 bottom-0 w-1 bg-linear-to-b ${
-                          isHappeningNow
-                            ? "from-green-500 to-green-600 animate-pulse"
-                            : "from-[#f7931e] to-[#ff6b35]"
-                        } opacity-60`}
-                      ></div>
+                      className={`absolute left-0 top-0 bottom-0 w-1 bg-linear-to-b ${
+                        isHappeningNow
+                          ? "from-green-500 to-green-600 animate-pulse"
+                          : "from-[#f7931e] to-[#ff6b35]"
+                      } opacity-60`}
+                    ></div>
 
-                      <div className="flex gap-4 p-4 pl-6">
-                        {/* Time Badge */}
-                        {!isAllDay && startDateTime && (
-                          <div className="shrink-0">
-                            <div
-                              className={`flex flex-col items-center justify-center w-16 h-16 rounded-lg border ${
+                    <div className="flex gap-4 p-4 pl-6">
+                      {/* Time Badge */}
+                      {startDateTime && (
+                        <div className="shrink-0">
+                          <div
+                            className={`flex flex-col items-center justify-center w-16 h-16 rounded-lg border ${
+                              isHappeningNow
+                                ? "bg-green-500/10 border-green-500/20"
+                                : "bg-[#f7931e]/10 border-[#f7931e]/20"
+                            }`}
+                          >
+                            <span
+                              className={`text-xl font-bold leading-none ${
                                 isHappeningNow
-                                  ? "bg-green-500/10 border-green-500/20"
-                                  : "bg-[#f7931e]/10 border-[#f7931e]/20"
+                                  ? "text-green-500"
+                                  : "text-[#f7931e]"
                               }`}
                             >
-                              <span
-                                className={`text-xl font-bold leading-none ${
-                                  isHappeningNow
-                                    ? "text-green-500"
-                                    : "text-[#f7931e]"
-                                }`}
-                              >
-                                {formatTime(startDateTime).split(":")[0]}
-                              </span>
-                              <span
-                                className={`text-xs mt-0.5 ${
-                                  isHappeningNow
-                                    ? "text-green-500/70"
-                                    : "text-[#f7931e]/70"
-                                }`}
-                              >
-                                {formatTime(startDateTime).split(" ")[1]}
+                              {hour}
+                            </span>
+                            <span
+                              className={`text-xs mt-0.5 ${
+                                isHappeningNow
+                                  ? "text-green-500/70"
+                                  : "text-[#f7931e]/70"
+                              }`}
+                            >
+                              {dayPeriod}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Event Details */}
+                      <div className="flex-1 min-w-0 flex flex-col justify-center">
+                        <h4 className="text-lg font-bold text-white leading-tight">
+                          {event.summary}
+                        </h4>
+
+                        {event.description && (
+                          <p className="text-white/50 text-sm line-clamp-1 mt-0.5">
+                            {event.description}
+                          </p>
+                        )}
+
+                        {/* "Happening Now!" Badge - Compact positioning */}
+                        {isHappeningNow && (
+                          <div className="mt-1">
+                            <div className="inline-block py-0 px-3 rounded-full bg-green-500/20 border border-green-500/30 backdrop-blur-sm">
+                              <span className="text-green-400 text-[10px] font-bold uppercase tracking-wide leading-none">
+                                Happening Now!
                               </span>
                             </div>
                           </div>
                         )}
-
-                        {/* Event Details */}
-                        <div className="flex-1 min-w-0 flex flex-col justify-center">
-                          <h4 className="text-lg font-bold text-white leading-tight">
-                            {event.summary}
-                          </h4>
-
-                          {event.description && (
-                            <p className="text-white/50 text-sm line-clamp-1 mt-0.5">
-                              {event.description}
-                            </p>
-                          )}
-
-                          {/* "Happening Now!" Badge - Compact positioning */}
-                          {isHappeningNow && (
-                            <div className="mt-1">
-                              <div className="inline-block py-0 px-3 rounded-full bg-green-500/20 border border-green-500/30 backdrop-blur-sm">
-                                <span className="text-green-400 text-[10px] font-bold uppercase tracking-wide leading-none">
-                                  Happening Now!
-                                </span>
-                              </div>
-                            </div>
-                          )}
-                        </div>
                       </div>
                     </div>
-                  );
-                })}
-              </div>
+                  </div>
+                );
+              })}
             </div>
-          ))}
-        </div>
-      )}
+          </div>
+        ))}
+      </div>
 
       {/* Week Navigation - Bottom - Simplified */}
       {totalUpcomingWeeks > 1 && (
