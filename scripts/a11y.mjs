@@ -24,16 +24,28 @@ const extraHTTPHeaders = bypass
   ? { "x-vercel-protection-bypass": bypass, "x-vercel-set-bypass-cookie": "true" }
   : {};
 
+const NOT_FOUND_PROBE = "/a11y-check-not-found";
+
 /** Every page in the sitemap, on this deployment, plus a page that 404s. */
 async function pages() {
-  const res = await fetch(`${base}/sitemap.xml`, { headers: extraHTTPHeaders });
-  if (!res.ok) throw new Error(`${base}/sitemap.xml returned ${res.status}`);
+  // No redirects: Deployment Protection answers with a redirect to Vercel's
+  // login page, which must fail the run rather than be checked as our site.
+  const res = await fetch(`${base}/sitemap.xml`, { headers: extraHTTPHeaders, redirect: "manual" });
+  if (res.status !== 200) {
+    const hint = res.status >= 300 && res.status < 400 && !bypass ? " (protected deployment: set VERCEL_AUTOMATION_BYPASS_SECRET)" : "";
+    throw new Error(`${base}/sitemap.xml returned ${res.status}${hint}`);
+  }
   const xml = await res.text();
   const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-  return [...new Set([...paths, "/a11y-check-not-found"])];
+  if (!paths.length) throw new Error(`${base}/sitemap.xml lists no pages`);
+  return [...new Set([...paths, NOT_FOUND_PROBE])];
 }
 
-const list = (await pages()).filter((_, i) => i % shards === shard - 1);
+const all = await pages().catch((e) => {
+  console.error(String(e.message ?? e));
+  process.exit(1);
+});
+const list = all.filter((_, i) => i % shards === shard - 1);
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
 // Named in the user agent so the crawl reads as ours in Vercel's logs and
 // analytics, not as an unknown headless bot.
@@ -64,7 +76,12 @@ for (const width of WIDTHS) {
       const path = list[i++];
       const page = await context.newPage();
       try {
-        await page.goto(`${base}${path}`, { waitUntil: "load", timeout: 60000 });
+        const res = await page.goto(`${base}${path}`, { waitUntil: "load", timeout: 60000 });
+        const expected = path === NOT_FOUND_PROBE ? 404 : 200;
+        if (res?.status() !== expected || new URL(page.url()).origin !== new URL(base).origin) {
+          failures.push(`${width}px ${path}: expected ${expected}, got ${res?.status()} at ${page.url()}`);
+          continue;
+        }
         // Fades and entrance animations would have axe read contrast mid-transition.
         await page.addStyleTag({
           content: "*,*::before,*::after{transition:none!important;animation:none!important}",
