@@ -1,170 +1,43 @@
 import type { NextConfig } from "next";
 
+// Legacy URL redirects, long-lived cache headers for static assets and the
+// revalidation cron live in vercel.json. The apex -> www redirect is handled by
+// the Vercel domain settings. Keep them out of here so each has one source.
+
+const securityHeaders = [
+  { key: "X-DNS-Prefetch-Control", value: "on" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
+
 const nextConfig: NextConfig = {
-  /* Performance optimizations */
-  compress: true,
-  
-  /* Production optimizations */
-  productionBrowserSourceMaps: false, // Disable source maps in production to reduce bundle size
-  
-  /* Compiler optimizations */
+  poweredByHeader: false,
+
   compiler: {
-    // Remove console logs in production
-    removeConsole: process.env.NODE_ENV === "production",
-  },
-  
-  /* Experimental features for better performance */
-  experimental: {
-    optimizePackageImports: ['lucide-react', '@vercel/analytics', '@vercel/speed-insights'],
-    optimizeCss: true, // Enable CSS optimization
-    webpackBuildWorker: true, // Enable parallel webpack builds
-    // Enable PPR for faster page loads
-    ppr: 'incremental',
-  },
-  
-  /* Webpack configuration for CSS optimization */
-  webpack: (config, { dev, isServer }) => {
-    // Optimize CSS in production
-    if (!dev && !isServer) {
-      config.optimization = {
-        ...config.optimization,
-        minimize: true,
-      };
-    }
-    return config;
+    // Strip console.log/info/debug from production bundles, but keep errors and
+    // warnings so API route failures still show up in the Vercel logs.
+    removeConsole:
+      process.env.NODE_ENV === "production" ? { exclude: ["error", "warn"] } : false,
   },
 
-  /* Image optimization */
+  experimental: {
+    optimizePackageImports: ["@vercel/analytics", "@vercel/speed-insights"],
+  },
+
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    // Every `quality` prop used with next/image must be listed here.
     qualities: [40, 60, 75],
     minimumCacheTTL: 60,
-    dangerouslyAllowSVG: true,
-    contentDispositionType: 'attachment',
-    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
 
-  /* Headers for better SEO and performance */
   async headers() {
-    return [
-      {
-        source: "/:path*",
-        headers: [
-          {
-            key: "X-DNS-Prefetch-Control",
-            value: "on",
-          },
-          {
-            key: "X-Frame-Options",
-            value: "SAMEORIGIN",
-          },
-          {
-            key: "X-Content-Type-Options",
-            value: "nosniff",
-          },
-          {
-            key: "Referrer-Policy",
-            value: "origin-when-cross-origin",
-          },
-          {
-            key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=()",
-          },
-        ],
-      },
-      {
-        source: "/fonts/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
-          },
-        ],
-      },
-      {
-        source: "/:path*.{jpg,jpeg,png,gif,webp,avif,svg,ico}",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
-          },
-        ],
-      },
-      {
-        source: "/public/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
-          },
-        ],
-      },
-    ];
-  },
-
-  /* Redirects for canonical URL (www) and legacy URLs */
-  async redirects() {
-    return [
-      // Legacy HTML page redirects (must come BEFORE www redirect)
-      {
-        source: "/Calendar.html",
-        destination: "/schedule",
-        permanent: true,
-      },
-      {
-        source: "/calendar.html",
-        destination: "/schedule",
-        permanent: true,
-      },
-      {
-        source: "/Reservations.html",
-        destination: "/contact",
-        permanent: true,
-      },
-      {
-        source: "/reservations.html",
-        destination: "/contact",
-        permanent: true,
-      },
-      {
-        source: "/Players.html",
-        destination: "/shows",
-        permanent: true,
-      },
-      {
-        source: "/players.html",
-        destination: "/shows",
-        permanent: true,
-      },
-      {
-        source: "/logos.html",
-        destination: "/about",
-        permanent: true,
-      },
-      {
-        source: "/Media.html",
-        destination: "/about",
-        permanent: true,
-      },
-      {
-        source: "/media.html",
-        destination: "/about",
-        permanent: true,
-      },
-      // Canonical www redirect (must come AFTER legacy redirects)
-      {
-        source: "/:path*",
-        has: [
-          {
-            type: "host",
-            value: "tavernacle.com",
-          },
-        ],
-        destination: "https://www.tavernacle.com/:path*",
-        permanent: true,
-      },
-    ];
+    return [{ source: "/:path*", headers: securityHeaders }];
   },
 };
+
+export default nextConfig;
