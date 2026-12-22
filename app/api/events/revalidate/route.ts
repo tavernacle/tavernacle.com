@@ -2,14 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { methodNotAllowed } from "../../../lib/api";
 
-// This endpoint can be called by a cron job to proactively refresh the events cache
-// Example: Call this every 2 hours via Vercel Cron or external service
+// Called by Vercel Cron (vercel.json) to refresh the events cache ahead of its
+// 6-hour revalidation. Vercel sends Authorization: Bearer $CRON_SECRET. Fails
+// closed: with no CRON_SECRET configured, nobody can trigger it, and events
+// still refresh on the route's own revalidate interval.
 export async function GET(request: NextRequest) {
-  // Optional: Add authentication to prevent unauthorized revalidation
   const authHeader = request.headers.get('authorization');
   const cronSecret = process.env.CRON_SECRET;
-  
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+
+  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ message: 'Missing or invalid Authorization header.' }, { status: 401 });
   }
 
