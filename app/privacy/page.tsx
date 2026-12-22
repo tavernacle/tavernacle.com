@@ -1,20 +1,16 @@
-import Header from "../components/Header";
 import Link from "next/link";
-import { Metadata } from "next";
+import { pageMetadata } from "../lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/privacy",
   title: "Privacy Policy",
   description:
     "Privacy Policy for The Tavernacle Social Club. Learn what information we collect through our website and reservation form, how we use it, and how we protect your mobile phone number and SMS opt-in data.",
-  alternates: {
-    canonical: "/privacy",
-  },
-};
+});
 
 export default function PrivacyPage() {
   return (
     <div>
-      <Header />
 
       {/* Hero Section */}
       <div className="relative pt-32 pb-12 overflow-hidden">

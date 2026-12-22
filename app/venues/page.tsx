@@ -1,4 +1,3 @@
-import Header from "../components/Header";
 import {
   Music,
   UtensilsCrossed,
@@ -10,9 +9,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import VenueImage from "../components/VenueImage";
-import { Metadata } from "next";
+import { pageMetadata } from "../lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/venues",
   title: "Private Event Venues - Three Unique Spaces for Your Celebration",
   description:
     "Host your next event at Tavernacle Social Club! Three unique venues in downtown Salt Lake City perfect for private parties, corporate events, weddings, and celebrations. Accommodating groups of all sizes with full service bar and catering.",
@@ -24,17 +24,17 @@ export const metadata: Metadata = {
     "birthday party venue SLC",
     "event space downtown Salt Lake",
   ],
-  openGraph: {
-    title: "Private Event Venues - Tavernacle Social Club SLC",
+  share: {
+    title:
+      "Private Event Venues - Tavernacle Social Club SLC",
     description:
       "Three unique event spaces in the heart of downtown Salt Lake City. Perfect for any celebration!",
   },
-};
+});
 
 export default function VenuesPage() {
   return (
     <div>
-      <Header />
 
       {/* Hero Section with gradient background */}
       <div className="relative pt-32 pb-12 overflow-hidden">

@@ -9,7 +9,11 @@ npm install
 npm run dev      # dev server on http://localhost:3333
 npm run build    # production build
 npm start        # serve the production build
-npm run lint     # eslint
+npm run lint       # eslint
+npm run typecheck  # TypeScript 7 (tsc --noEmit)
+npm run seo:check  # crawl the production build for SEO regressions (run after build)
+npm run seo:update # accept intended SEO changes into seo/snapshot.json
+npm run a11y -- <url> # axe accessibility check of a running site
 ```
 
 The exact toolchain and versions live in [`package.json`](package.json) — treat it as the source of truth rather than duplicating version numbers here.
@@ -24,11 +28,12 @@ app/
   api/events/          # Google Calendar events (route.ts + revalidate/)
   components/          # Shared UI (Header, Footer, Calendar, ...)
   lib/
-    seo.ts             # Site config + JSON-LD schema generators
+    seo.ts             # Site config, pageMetadata() helper, JSON-LD schema generators
     venue-images.ts    # Venue image manifest
   sitemap.ts           # Generated /sitemap.xml
 public/                # Static assets (images, robots.txt, ads.txt)
-scripts/               # Build/maintenance scripts (e.g. image optimization)
+scripts/               # Build/maintenance scripts (image optimization, SEO and a11y checks)
+seo/snapshot.json      # What search engines see per page; changes show up in PR diffs
 ```
 
 ## Single source of truth
@@ -39,6 +44,12 @@ To avoid drift, canonical business details are defined once and reused everywher
 - **Events** — pulled live from Google Calendar via `app/api/events`.
 
 Avoid hardcoding phone numbers, hours, or capacities into individual pages or this README.
+
+## Pages, SEO and accessibility
+
+Every page exports `metadata = pageMetadata({ path, title, description, ... })` from [`app/lib/seo.ts`](app/lib/seo.ts). It sets the page's own canonical URL and complete share tags; Next replaces rather than merges a parent's `openGraph`/`twitter` objects, so pages must not build their own. A new indexable page also goes in [`app/sitemap.ts`](app/sitemap.ts).
+
+CI enforces this. `npm run seo:check` fails on broken pages or links, wrong canonicals, missing titles, descriptions or share tags, accidental `noindex`, pages missing from the sitemap, images without alt text and invalid structured data. It also fails when what search engines see (titles, descriptions, headings, sitemap, redirects) differs from [`seo/snapshot.json`](seo/snapshot.json): if the change is intended, run `npm run build && npm run seo:update` and commit the snapshot, so the PR diff shows the change. After each Vercel deployment, the Accessibility workflow runs axe (WCAG 2.2 AA) on every page at 1280px and 320px.
 
 ## Environment variables
 

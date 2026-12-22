@@ -1,12 +1,12 @@
-import Header from "../components/Header";
 import Calendar from "../components/Calendar";
 import { Clock, Music, Mic } from "lucide-react";
-import { Metadata } from "next";
+import { pageMetadata } from "../lib/seo";
 
 // Revalidate every 6 hours to match the events API cache
 export const revalidate = 21600;
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/schedule",
   title: "Events & Schedule - Live Music Calendar",
   description:
     "Check out tonight's live entertainment at Tavernacle Social Club! Dueling pianos, karaoke nights, and special events. Your guide to the best nightlife in downtown Salt Lake City. Open 6pm-1am daily.",
@@ -19,17 +19,17 @@ export const metadata: Metadata = {
     "what to do tonight SLC",
     "downtown SLC events",
   ],
-  openGraph: {
-    title: "Events & Schedule - Tavernacle Social Club",
+  share: {
+    title:
+      "Events & Schedule - Tavernacle Social Club",
     description:
       "See what's happening tonight! Live dueling pianos, karaoke, and special events in downtown Salt Lake City.",
   },
-};
+});
 
 export default function SchedulePage() {
   return (
     <div>
-      <Header />
 
       {/* Hero Section with gradient background and grid */}
       <div className="relative pt-32 pb-24 overflow-hidden">
@@ -89,7 +89,7 @@ export default function SchedulePage() {
                   <div className="p-2 rounded-lg bg-[#f7931e]/10 border border-[#f7931e]/20">
                     <Music className="w-5 h-5 text-[#f7931e]" />
                   </div>
-                  <h3 className="text-lg font-bold">Weekly Schedule</h3>
+                  <h2 className="text-lg font-bold">Weekly Schedule</h2>
                 </div>
                 <div className="space-y-0 divide-y divide-white/5">
                   {[

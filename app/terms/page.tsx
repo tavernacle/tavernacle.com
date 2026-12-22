@@ -1,20 +1,16 @@
-import Header from "../components/Header";
 import Link from "next/link";
-import { Metadata } from "next";
+import { pageMetadata } from "../lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/terms",
   title: "Terms & Conditions",
   description:
     "Terms & Conditions for The Tavernacle Social Club, including details about our optional reservation-related SMS/text messaging program.",
-  alternates: {
-    canonical: "/terms",
-  },
-};
+});
 
 export default function TermsPage() {
   return (
     <div>
-      <Header />
 
       {/* Hero Section */}
       <div className="relative pt-32 pb-12 overflow-hidden">

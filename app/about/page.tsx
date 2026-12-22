@@ -1,12 +1,11 @@
-import Header from "../components/Header";
 import { Music, Calendar, MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { Metadata } from "next";
+import { pageMetadata } from "../lib/seo";
 
-export const metadata: Metadata = {
-  title:
-    "About Us - Salt Lake City's Best Bar & Original Dueling Piano Bar Since 2002",
+export const metadata = pageMetadata({
+  path: "/about",
+  title: "About Us - Salt Lake City's Best Bar & Original Dueling Piano Bar Since 2002",
   description:
     "Learn about Tavernacle Social Club, downtown Salt Lake City's best bar and premier live music venue. This iconic piano bar, established in 2002, has been bringing unforgettable entertainment, local beers, cocktails, and good vibes as SLC's favorite bar for over 20 years.",
   keywords: [
@@ -17,17 +16,17 @@ export const metadata: Metadata = {
     "live music Salt Lake City",
     "Utah nightlife",
   ],
-  openGraph: {
-    title: "About Tavernacle Social Club - SLC's Premier Dueling Piano Bar",
+  share: {
+    title:
+      "About Tavernacle Social Club - SLC's Premier Dueling Piano Bar",
     description:
       "Discover the story of Salt Lake City's legendary bar and dueling piano bar. This top-rated music bar features live music, great food, and unforgettable nights since 2002.",
   },
-};
+});
 
 export default function AboutPage() {
   return (
     <div>
-      <Header />
 
       {/* Hero Section with gradient background */}
       <div className="relative pt-32 pb-12 overflow-hidden">

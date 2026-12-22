@@ -1,4 +1,3 @@
-import Header from "../components/Header";
 import LazyGoogleForm from "../components/LazyGoogleForm";
 import Link from "next/link";
 import {
@@ -13,9 +12,10 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { Facebook, Twitter, Youtube } from "../components/BrandIcons";
-import { Metadata } from "next";
+import { pageMetadata } from "../lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/contact",
   title: "Contact & Reservations - Book Your Event Today",
   description:
     "Contact Tavernacle Social Club for private events, reservations, and bookings. Located at 50 W Broadway, downtown Salt Lake City. Call (801) 519-8900. Perfect venue for birthdays, corporate events, and celebrations.",
@@ -28,17 +28,17 @@ export const metadata: Metadata = {
     "corporate events Utah",
     "birthday party venue SLC",
   ],
-  openGraph: {
-    title: "Contact Tavernacle Social Club - Private Events & Reservations",
+  share: {
+    title:
+      "Contact Tavernacle Social Club - Private Events & Reservations",
     description:
       "Book your next event at downtown SLC's premier live music venue. Private parties, corporate events, and more!",
   },
-};
+});
 
 export default function ContactPage() {
   return (
     <div>
-      <Header />
 
       {/* Hero Section - Combined Get In Touch & Perfect For Any Occasion */}
       <div className="relative pt-32 pb-8 overflow-hidden">

@@ -1,0 +1,239 @@
+{
+  "robotsTxt": [
+    "# robots.txt for Tavernacle Social Club",
+    "",
+    "# Allow all crawlers",
+    "User-agent: *",
+    "Allow: /",
+    "",
+    "# Sitemap location",
+    "Sitemap: https://www.tavernacle.com/sitemap.xml",
+    "",
+    "# Crawl-delay for politeness",
+    "Crawl-delay: 1"
+  ],
+  "sitemap": [
+    "/",
+    "/about",
+    "/contact",
+    "/faq",
+    "/menu",
+    "/privacy",
+    "/schedule",
+    "/shows",
+    "/terms",
+    "/venues"
+  ],
+  "redirects": {
+    "/Calendar.html": "/schedule",
+    "/calendar.html": "/schedule",
+    "/Reservations.html": "/contact",
+    "/reservations.html": "/contact",
+    "/Players.html": "/shows",
+    "/players.html": "/shows",
+    "/logos.html": "/about",
+    "/Media.html": "/about",
+    "/media.html": "/menu"
+  },
+  "pages": {
+    "/": {
+      "title": "Tavernacle Social Club | Dueling Piano Bar Downtown SLC",
+      "description": "Salt Lake City's best bar for live dueling pianos, local beers & great vibes. Downtown SLC's premier dueling piano bar and live entertainment destination since 2002. Open nightly 6pm-1am. LGBTQ+ friendly bar with full kitchen.",
+      "canonical": "https://www.tavernacle.com",
+      "robots": "index, follow",
+      "h1": [
+        "Best Bar in Salt Lake City - Tavernacle Social Club - Downtown SLC's Premier Dueling Piano Bar & Top-Rated Music Bar"
+      ],
+      "share": {
+        "title": "Tavernacle Social Club | SLC's Premier Dueling Piano Bar & Live Entertainment Destination",
+        "description": "Salt Lake City's best bar for live music since 2002. Downtown SLC piano bar featuring dueling pianos, local beers, great drinks, and unforgettable entertainment. Top-rated bar open nightly 6pm-1am.",
+        "image": "https://www.tavernacle.com/opengraph-image.jpg"
+      },
+      "structuredData": [
+        "BarOrPub/NightClub/MusicVenue",
+        "Organization"
+      ]
+    },
+    "/about": {
+      "title": "About Us - Salt Lake City's Best Bar & Original Dueling Piano Bar Since 2002 | Tavernacle Social Club",
+      "description": "Learn about Tavernacle Social Club, downtown Salt Lake City's best bar and premier live music venue. This iconic piano bar, established in 2002, has been bringing unforgettable entertainment, local beers, cocktails, and good vibes as SLC's favorite bar for over 20 years.",
+      "canonical": "https://www.tavernacle.com/about",
+      "robots": "index, follow",
+      "h1": [
+        "About The Tavernacle"
+      ],
+      "share": {
+        "title": "About Tavernacle Social Club - SLC's Premier Dueling Piano Bar",
+        "description": "Discover the story of Salt Lake City's legendary bar and dueling piano bar. This top-rated music bar features live music, great food, and unforgettable nights since 2002.",
+        "image": "https://www.tavernacle.com/opengraph-image.jpg"
+      },
+      "structuredData": [
+        "BarOrPub/NightClub/MusicVenue",
+        "Organization"
+      ]
+    },
+    "/contact": {
+      "title": "Contact & Reservations - Book Your Event Today | Tavernacle Social Club",
+      "description": "Contact Tavernacle Social Club for private events, reservations, and bookings. Located at 50 W Broadway, downtown Salt Lake City. Call (801) 519-8900. Perfect venue for birthdays, corporate events, and celebrations.",
+      "canonical": "https://www.tavernacle.com/contact",
+      "robots": "index, follow",
+      "h1": [
+        "Get In Touch"
+      ],
+      "share": {
+        "title": "Contact Tavernacle Social Club - Private Events & Reservations",
+        "description": "Book your next event at downtown SLC's premier live music venue. Private parties, corporate events, and more!",
+        "image": "https://www.tavernacle.com/opengraph-image.jpg"
+      },
+      "structuredData": [
+        "BarOrPub/NightClub/MusicVenue",
+        "Organization"
+      ]
+    },
+    "/faq": {
+      "title": "FAQ - Frequently Asked Questions About Our Piano Bar & Venue | Tavernacle Social Club",
+      "description": "Got questions? Find answers about Tavernacle Social Club's hours, parking, reservations, events, dress code, and more. Located in downtown Salt Lake City at 50 W Broadway.",
+      "canonical": "https://www.tavernacle.com/faq",
+      "robots": "index, follow",
+      "h1": [
+        "Frequently Asked Questions"
+      ],
+      "share": {
+        "title": "FAQ - Tavernacle Social Club",
+        "description": "Everything you need to know about visiting Salt Lake City's premier dueling piano bar.",
+        "image": "https://www.tavernacle.com/opengraph-image.jpg"
+      },
+      "structuredData": [
+        "BarOrPub/NightClub/MusicVenue",
+        "FAQPage",
+        "Organization"
+      ]
+    },
+    "/menu": {
+      "title": "Drinks Menu - Local Beers & Drinks at SLC's Best Bar | Tavernacle Social Club",
+      "description": "Explore Tavernacle Social Club's drink menu at Salt Lake City's best bar featuring local Utah beers on tap, drinks, wine, and spirits. Downtown SLC's premier dueling piano bar and top-rated music bar.",
+      "canonical": "https://www.tavernacle.com/menu",
+      "robots": "index, follow",
+      "h1": [
+        "Menu"
+      ],
+      "share": {
+        "title": "Drinks Menu - Tavernacle Social Club | Best Bar in SLC",
+        "description": "Local Utah beers on tap, drinks, and premium spirits at Salt Lake City's best bar and original dueling piano bar.",
+        "image": "https://www.tavernacle.com/opengraph-image.jpg"
+      },
+      "structuredData": [
+        "BarOrPub/NightClub/MusicVenue",
+        "Organization"
+      ]
+    },
+    "/privacy": {
+      "title": "Privacy Policy | Tavernacle Social Club",
+      "description": "Privacy Policy for The Tavernacle Social Club. Learn what information we collect through our website and reservation form, how we use it, and how we protect your mobile phone number and SMS opt-in data.",
+      "canonical": "https://www.tavernacle.com/privacy",
+      "robots": "index, follow",
+      "h1": [
+        "Privacy Policy"
+      ],
+      "share": {
+        "title": "Privacy Policy",
+        "description": "Privacy Policy for The Tavernacle Social Club. Learn what information we collect through our website and reservation form, how we use it, and how we protect your mobile phone number and SMS opt-in data.",
+        "image": "https://www.tavernacle.com/opengraph-image.jpg"
+      },
+      "structuredData": [
+        "BarOrPub/NightClub/MusicVenue",
+        "Organization"
+      ]
+    },
+    "/schedule": {
+      "title": "Events & Schedule - Live Music Calendar | Tavernacle Social Club",
+      "description": "Check out tonight's live entertainment at Tavernacle Social Club! Dueling pianos, karaoke nights, and special events. Your guide to the best nightlife in downtown Salt Lake City. Open 6pm-1am daily.",
+      "canonical": "https://www.tavernacle.com/schedule",
+      "robots": "index, follow",
+      "h1": [
+        "Events &Schedule"
+      ],
+      "share": {
+        "title": "Events & Schedule - Tavernacle Social Club",
+        "description": "See what's happening tonight! Live dueling pianos, karaoke, and special events in downtown Salt Lake City.",
+        "image": "https://www.tavernacle.com/opengraph-image.jpg"
+      },
+      "structuredData": [
+        "BarOrPub/NightClub/MusicVenue",
+        "Organization"
+      ]
+    },
+    "/shows": {
+      "title": "Live Shows & Performers - Dueling Pianos Every Night | Tavernacle Social Club",
+      "description": "Experience live dueling piano shows at Tavernacle Social Club! Meet our talented performers bringing energy and entertainment to downtown Salt Lake City every night. Request your favorite songs and sing along!",
+      "canonical": "https://www.tavernacle.com/shows",
+      "robots": "index, follow",
+      "h1": [
+        "Live Pianos.Pure Emotion."
+      ],
+      "share": {
+        "title": "Live Piano Shows - Tavernacle Social Club",
+        "description": "Incredible live dueling piano performances every night in downtown Salt Lake City. Request songs and be part of the show!",
+        "image": "https://www.tavernacle.com/opengraph-image.jpg"
+      },
+      "structuredData": [
+        "BarOrPub/NightClub/MusicVenue",
+        "Organization"
+      ]
+    },
+    "/sms-opt-in": {
+      "title": "SMS Reservation Updates — Opt-In Example | Tavernacle Social Club",
+      "description": "Example of The Tavernacle Social Club's optional SMS opt-in, collected within our online reservation form. Consent is optional, never pre-selected, and not required to make a reservation.",
+      "canonical": "https://www.tavernacle.com/sms-opt-in",
+      "robots": "noindex, follow",
+      "h1": [
+        "SMS Reservation Updates — Opt-In Example"
+      ],
+      "share": {
+        "title": "SMS Reservation Updates — Opt-In Example",
+        "description": "Example of The Tavernacle Social Club's optional SMS opt-in, collected within our online reservation form. Consent is optional, never pre-selected, and not required to make a reservation.",
+        "image": "https://www.tavernacle.com/opengraph-image.jpg"
+      },
+      "structuredData": [
+        "BarOrPub/NightClub/MusicVenue",
+        "Organization"
+      ]
+    },
+    "/terms": {
+      "title": "Terms & Conditions | Tavernacle Social Club",
+      "description": "Terms & Conditions for The Tavernacle Social Club, including details about our optional reservation-related SMS/text messaging program.",
+      "canonical": "https://www.tavernacle.com/terms",
+      "robots": "index, follow",
+      "h1": [
+        "Terms & Conditions"
+      ],
+      "share": {
+        "title": "Terms & Conditions",
+        "description": "Terms & Conditions for The Tavernacle Social Club, including details about our optional reservation-related SMS/text messaging program.",
+        "image": "https://www.tavernacle.com/opengraph-image.jpg"
+      },
+      "structuredData": [
+        "BarOrPub/NightClub/MusicVenue",
+        "Organization"
+      ]
+    },
+    "/venues": {
+      "title": "Private Event Venues - Three Unique Spaces for Your Celebration | Tavernacle Social Club",
+      "description": "Host your next event at Tavernacle Social Club! Three unique venues in downtown Salt Lake City perfect for private parties, corporate events, weddings, and celebrations. Accommodating groups of all sizes with full service bar and catering.",
+      "canonical": "https://www.tavernacle.com/venues",
+      "robots": "index, follow",
+      "h1": [
+        "Your Party,Your Way"
+      ],
+      "share": {
+        "title": "Private Event Venues - Tavernacle Social Club SLC",
+        "description": "Three unique event spaces in the heart of downtown Salt Lake City. Perfect for any celebration!",
+        "image": "https://www.tavernacle.com/opengraph-image.jpg"
+      },
+      "structuredData": [
+        "BarOrPub/NightClub/MusicVenue",
+        "Organization"
+      ]
+    }
+  }
+}
