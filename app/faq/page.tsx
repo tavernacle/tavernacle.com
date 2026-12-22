@@ -10,13 +10,13 @@ import {
   Car,
   Phone,
 } from "lucide-react";
-import { generateFAQSchema, pageMetadata } from "../lib/seo";
+import { generateFAQSchema, pageMetadata, siteConfig } from "../lib/seo";
 
 export const metadata = pageMetadata({
   path: "/faq",
-  title: "FAQ - Frequently Asked Questions About Our Piano Bar & Venue",
+  title: "FAQ: Hours, Parking & Reservations",
   description:
-    "Got questions? Find answers about Tavernacle Social Club's hours, parking, reservations, events, dress code, and more. Located in downtown Salt Lake City at 50 W Broadway.",
+    `Answers about Tavernacle Social Club's hours, parking, reservations, events and dress code. Find us at ${siteConfig.address.street} in downtown Salt Lake City.`,
   keywords: [
     "Tavernacle FAQ",
     "Salt Lake City bar questions",

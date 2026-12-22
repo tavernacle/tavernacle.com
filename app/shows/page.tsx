@@ -5,9 +5,9 @@ import { pageMetadata } from "../lib/seo";
 
 export const metadata = pageMetadata({
   path: "/shows",
-  title: "Live Shows & Performers - Dueling Pianos Every Night",
+  title: "Dueling Piano Shows Every Night",
   description:
-    "Experience live dueling piano shows at Tavernacle Social Club! Meet our talented performers bringing energy and entertainment to downtown Salt Lake City every night. Request your favorite songs and sing along!",
+    "Live dueling piano shows every night in downtown Salt Lake City. Meet the Tavernacle Social Club performers, request your favorite songs and sing along.",
   keywords: [
     "dueling pianos Salt Lake City",
     "live piano show SLC",
@@ -57,7 +57,7 @@ export default function ShowsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-10">
             <h1 className="text-5xl sm:text-6xl md:text-7xl font-black mb-6 leading-tight">
-              <span className="text-[#f7931e]">Live Pianos.</span>
+              <span className="text-[#f7931e]">Live Pianos.</span>{" "}
               <br />
               <span className="text-foreground">Pure Emotion.</span>
             </h1>

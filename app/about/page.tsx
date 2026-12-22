@@ -5,9 +5,9 @@ import { pageMetadata } from "../lib/seo";
 
 export const metadata = pageMetadata({
   path: "/about",
-  title: "About Us - Salt Lake City's Best Bar & Original Dueling Piano Bar Since 2002",
+  title: "About Us: Dueling Pianos Since 2002",
   description:
-    "Learn about Tavernacle Social Club, downtown Salt Lake City's best bar and premier live music venue. This iconic piano bar, established in 2002, has been bringing unforgettable entertainment, local beers, cocktails, and good vibes as SLC's favorite bar for over 20 years.",
+    "The story of Tavernacle Social Club, downtown Salt Lake City's original dueling piano bar, serving live music, local beers and cocktails since 2002.",
   keywords: [
     "Tavernacle history",
     "Salt Lake City piano bar",

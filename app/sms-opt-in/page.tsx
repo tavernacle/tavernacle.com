@@ -5,7 +5,7 @@ export const metadata = pageMetadata({
   path: "/sms-opt-in",
   title: "SMS Reservation Updates — Opt-In Example",
   description:
-    "Example of The Tavernacle Social Club's optional SMS opt-in, collected within our online reservation form. Consent is optional, never pre-selected, and not required to make a reservation.",
+    "Example of the optional SMS opt-in in The Tavernacle Social Club's reservation form. Consent is never pre-selected and never required to reserve.",
   noindex: true,
 });
 

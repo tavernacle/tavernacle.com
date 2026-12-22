@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     template: "%s | Tavernacle Social Club",
   },
   description:
-    "Salt Lake City's best bar for live dueling pianos, local beers & great vibes. This top-rated downtown SLC bar and piano bar has been the premier music venue since 2002. Open nightly 6pm-1am. LGBTQ+ friendly bar with full kitchen.",
+    "Live dueling pianos, karaoke and local beers in downtown Salt Lake City since 2002. An LGBTQ+ friendly piano bar with a full kitchen, open every night.",
   keywords: [
     "Salt Lake City bars",
     "downtown SLC nightlife",
@@ -74,19 +74,16 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://www.tavernacle.com",
+    url: siteConfig.url,
     siteName: siteConfig.name,
-    title:
-      "Tavernacle Social Club | Salt Lake City's Premier Dueling Piano Bar & Best Bar Downtown",
-    description:
-      "Downtown SLC's best bar for live music! Top-rated piano bar featuring dueling pianos, local beers, and great drinks. This iconic bar has provided unforgettable entertainment since 2002. Open nightly 6pm-1am at 50 W Broadway.",
+    title: "Tavernacle Social Club | Dueling Piano Bar in Downtown SLC",
+    description: "Downtown Salt Lake City's dueling piano bar since 2002: live music every night, local beers, great drinks and unforgettable nights.",
     images: [defaultShareImage],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Tavernacle Social Club | Downtown SLC's Best Dueling Piano Bar",
-    description:
-      "Salt Lake City's top-rated bar for live dueling pianos, local beers & great vibes! This premier dueling piano bar and live entertainment destination has been SLC's favorite since 2002. 50 W Broadway, SLC.",
+    title: "Tavernacle Social Club | Dueling Piano Bar in Downtown SLC",
+    description: "Downtown Salt Lake City's dueling piano bar since 2002: live music every night, local beers, great drinks and unforgettable nights.",
     images: [defaultShareImage.url],
     creator: "@tavernacleclub",
   },
