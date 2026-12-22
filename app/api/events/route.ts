@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { google } from "googleapis";
 import ICAL from "ical.js";
+import { methodNotAllowed } from "../../lib/api";
 
 const CALENDAR_ID = process.env.GOOGLE_CALENDAR_ID || "r2im3qnkc6i4oq0c6ofsuqubnc@group.calendar.google.com";
 const API_KEY = process.env.GOOGLE_CALENDAR_API_KEY;
@@ -236,7 +237,7 @@ export async function GET() {
     // Check if we have valid cached data (skip if cache disabled)
     if (!DISABLE_CACHE && cachedEvents && (cacheNow - cacheTimestamp) < CACHE_DURATION) {
       console.log('Serving from memory cache');
-      return NextResponse.json({ items: cachedEvents });
+      return NextResponse.json(cachedEvents);
     }
 
     if (DISABLE_CACHE) {
@@ -278,7 +279,7 @@ export async function GET() {
     
     // Return with cache headers for CDN/browser caching
     return NextResponse.json(
-      { items: limitedEvents },
+      limitedEvents,
       {
         headers: {
           'Cache-Control': DISABLE_CACHE ? 'no-store, no-cache, must-revalidate' : 'public, s-maxage=21600, stale-while-revalidate=10800',
@@ -288,8 +289,10 @@ export async function GET() {
   } catch (error) {
     console.error("Error fetching calendar events:", error);
     return NextResponse.json(
-      { error: "Failed to fetch events", items: [] },
+      { message: "Could not load events from the calendar. Try again shortly." },
       { status: 500 }
     );
   }
 }
+
+export const { POST, PUT, PATCH, DELETE } = methodNotAllowed("GET, HEAD");

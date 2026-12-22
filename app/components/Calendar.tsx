@@ -24,10 +24,6 @@ interface CalendarEvent {
   location?: string;
 }
 
-interface CalendarData {
-  items: CalendarEvent[];
-}
-
 interface GroupedEvents {
   [date: string]: CalendarEvent[];
 }
@@ -82,8 +78,8 @@ export default function Calendar() {
       try {
         const response = await fetch("/api/events");
         if (!response.ok) throw new Error("Failed to fetch events");
-        const data: CalendarData = await response.json();
-        setEvents(data.items || []);
+        const data: CalendarEvent[] = await response.json();
+        setEvents(Array.isArray(data) ? data : []);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to load events");
       } finally {

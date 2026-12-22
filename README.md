@@ -25,7 +25,10 @@ app/
   layout.tsx           # Root layout, global metadata + structured data
   page.tsx             # Homepage
   <route>/page.tsx     # about, contact, faq, menu, schedule, shows, venues, privacy, terms
-  api/events/          # Google Calendar events (route.ts + revalidate/)
+  api/                 # JSON API: api.tavernacle.com in production, /api locally (see AGENTS.md)
+    route.ts           # Endpoint index
+    healthz/           # Health check
+    events/            # Upcoming events from Google Calendar (route.ts + revalidate/)
   components/          # Shared UI (Header, Footer, Calendar, ...)
   lib/
     seo.ts             # Site config, pageMetadata() helper, JSON-LD schema generators
@@ -35,6 +38,7 @@ app/
   sitemap.ts           # Generated /sitemap.xml
   llms.txt/            # /llms.txt for AI agents
   md/                  # Markdown versions of pages (Accept: text/markdown)
+proxy.ts               # Routes api.tavernacle.com to app/api; other subdomains redirect to www
 public/                # Static assets (images, robots.txt, ads.txt)
 scripts/               # Build/maintenance scripts (image optimization, SEO and a11y checks)
 seo/snapshot.json      # What search engines see per page; changes show up in PR diffs

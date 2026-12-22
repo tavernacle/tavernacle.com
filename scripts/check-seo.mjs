@@ -11,7 +11,8 @@
 // assets, images without alt text, invalid structured data, robots.txt
 // blocking crawlers, and legacy redirects removed from vercel.json. For agents:
 // /llms.txt, Markdown versions of every page for `Accept: text/markdown`,
-// and a Markdown 404.
+// and a Markdown 404. The JSON API: index, healthz, events, and JSON-only
+// errors (404, 405, 406) with a Request-Id.
 //
 // Snapshot check: titles, descriptions, headings, share text, structured data
 // types, sitemap and redirects are recorded in seo/snapshot.json. Any change
@@ -298,6 +299,29 @@ async function run(base) {
     const html = await fetch(base + "/seo-check-not-found");
     if (html.status !== 404 || !html.headers.get("content-type")?.startsWith("text/html"))
       fail("404", `HTML 404 page returned ${html.status} ${html.headers.get("content-type")}`);
+  }
+
+  // JSON API (api.tavernacle.com in production, /api here): JSON only, always
+  // with a Request-Id.
+  {
+    const api = async (path, init) => {
+      const res = await fetch(base + "/api" + path, init);
+      const type = res.headers.get("content-type") ?? "";
+      let body = null;
+      if (type.startsWith("application/json")) body = await res.json();
+      return { res, type, body };
+    };
+    const expect = async (label, path, init, status, check = () => true) => {
+      const { res, type, body } = await api(path, init);
+      if (res.status !== status || !type.startsWith("application/json") || !res.headers.get("request-id") || !check(body))
+        fail("api", `${label}: expected ${status} JSON with a Request-Id, got ${res.status} ${type}`);
+    };
+    await expect("GET /", "", undefined, 200, (b) => typeof b?.healthz_url === "string" && typeof b?.events_url === "string");
+    await expect("GET /healthz", "/healthz", undefined, 200, (b) => b?.status === "ok");
+    await expect("GET /events", "/events", undefined, 200, (b) => Array.isArray(b));
+    await expect("GET /unknown", "/seo-check-unknown", undefined, 404, (b) => typeof b?.message === "string");
+    await expect("POST /healthz", "/healthz", { method: "POST" }, 405, (b) => typeof b?.message === "string");
+    await expect("Accept: text/html", "/healthz", { headers: { accept: "text/html" } }, 406, (b) => typeof b?.message === "string");
   }
 
   // legacy redirects (served by Vercel, so check the config rather than the server)

@@ -16,9 +16,11 @@ const securityHeaders = [
 // Markdown content negotiation: requests whose Accept header asks for
 // text/markdown get the Markdown version of a page from app/md. Anything that
 // would otherwise 404 falls back to the same route, which answers with a
-// Markdown 404. Everything else keeps serving HTML.
+// Markdown 404. Everything else keeps serving HTML. Never on the API host.
 const wantsMarkdown = {
   has: [{ type: "header" as const, key: "accept", value: ".*text/markdown.*" }],
+  // The API host only ever answers in JSON (see proxy.ts).
+  missing: [{ type: "host" as const, value: "api\\.tavernacle\\.com" }],
 };
 
 const nextConfig: NextConfig = {
