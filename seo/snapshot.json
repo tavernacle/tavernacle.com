@@ -33,7 +33,7 @@
     "## How to read it",
     "",
     "- Every page below returns Markdown when requested with `Accept: text/markdown`, and HTML otherwise.",
-    "- Upcoming events as JSON: https://www.tavernacle.com/api/events (the next two weeks, Google Calendar event format; times are Mountain Time).",
+    "- JSON API: https://api.tavernacle.com lists its endpoints. Upcoming events: https://api.tavernacle.com/events (a JSON array, the next two weeks, Google Calendar event format; times are Mountain Time).",
     "- Sitemap: https://www.tavernacle.com/sitemap.xml",
     "",
     "## Pages",

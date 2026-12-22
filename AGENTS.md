@@ -60,6 +60,23 @@ made from its rendered `<main>` (rewrites in `next.config.ts`, route in
 `app/md`), and unknown paths get a Markdown 404. Check changes with
 `npx is-agentic www.tavernacle.com` after they deploy.
 
+## JSON API
+
+Served at `https://api.tavernacle.com/<path>` in production and at
+`/api/<path>` on the site and locally, from the same app: `proxy.ts` maps
+the API host onto `app/api`. It follows
+https://www.syntaqx.com/docs/api-design/principles, minus versioning:
+
+- JSON only, including errors (`{ "message": "...", "errors"?: {...} }`), 404
+  for unknown paths, 405 with `Allow` for unsupported methods, 406 when
+  `Accept` rules JSON out. No version in the URL and no `Api-Version` header.
+- Bare bodies: an object for a resource, an array for a list, no envelope.
+  Metadata goes in headers. Every response has a `Request-Id` (UUID v7).
+- `/` lists the endpoints (like api.github.com). Add a new endpoint there,
+  export `methodNotAllowed(...)` for the methods it doesn't take, and add it
+  to the API checks in `scripts/check-seo.mjs`.
+- Other `*.tavernacle.com` subdomains redirect to www (307).
+
 ## Reviewing pull requests
 
 Contributors may be non-technical. Review every PR for what it does to

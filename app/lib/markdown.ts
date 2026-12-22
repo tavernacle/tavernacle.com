@@ -74,7 +74,8 @@ async function upcomingEvents(origin: string): Promise<string> {
   try {
     const res = await fetch(`${origin}/api/events`, { headers: { accept: "application/json" } });
     if (!res.ok) return "";
-    const { items = [] } = (await res.json()) as { items?: CalendarEvent[] };
+    const data = (await res.json()) as CalendarEvent[];
+    const items = Array.isArray(data) ? data : [];
     const when = new Intl.DateTimeFormat("en-US", {
       timeZone: "America/Denver",
       weekday: "short",
@@ -103,7 +104,7 @@ async function upcomingEvents(origin: string): Promise<string> {
       "",
       ...lines,
       "",
-      `Machine-readable: ${absolute("/api/events")} (JSON, Google Calendar event format).`,
+      `Machine-readable: https://api.tavernacle.com/events (JSON array, Google Calendar event format).`,
     ].join("\n");
   } catch {
     return "";
@@ -191,7 +192,7 @@ export function renderLlmsTxt(): string {
     "## How to read it",
     "",
     "- Every page below returns Markdown when requested with `Accept: text/markdown`, and HTML otherwise.",
-    `- Upcoming events as JSON: ${absolute("/api/events")} (the next two weeks, Google Calendar event format; times are Mountain Time).`,
+    "- JSON API: https://api.tavernacle.com lists its endpoints. Upcoming events: https://api.tavernacle.com/events (a JSON array, the next two weeks, Google Calendar event format; times are Mountain Time).",
     `- Sitemap: ${absolute("/sitemap.xml")}`,
     "",
     "## Pages",
