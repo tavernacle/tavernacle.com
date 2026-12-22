@@ -20,9 +20,9 @@ const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const WIDTHS = [1280, 320];
 
 const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
-const extraHTTPHeaders = bypass
-  ? { "x-vercel-protection-bypass": bypass, "x-vercel-set-bypass-cookie": "true" }
-  : {};
+// Sent only to the deployment itself, never to third parties the page loads.
+const bypassHeaders = bypass ? { "x-vercel-protection-bypass": bypass } : {};
+const origin = new URL(base).origin;
 
 const NOT_FOUND_PROBE = "/a11y-check-not-found";
 
@@ -30,7 +30,7 @@ const NOT_FOUND_PROBE = "/a11y-check-not-found";
 async function pages() {
   // No redirects: Deployment Protection answers with a redirect to Vercel's
   // login page, which must fail the run rather than be checked as our site.
-  const res = await fetch(`${base}/sitemap.xml`, { headers: extraHTTPHeaders, redirect: "manual" });
+  const res = await fetch(`${base}/sitemap.xml`, { headers: bypassHeaders, redirect: "manual" });
   if (res.status !== 200) {
     const hint = res.status >= 300 && res.status < 400 && !bypass ? " (protected deployment: set VERCEL_AUTOMATION_BYPASS_SECRET)" : "";
     throw new Error(`${base}/sitemap.xml returned ${res.status}${hint}`);
@@ -61,15 +61,18 @@ for (const width of WIDTHS) {
     viewport: { width, height: 900 },
     colorScheme: "dark",
     userAgent,
-    extraHTTPHeaders,
   });
   // Skip analytics and Next.js link prefetches; axe needs none of them.
   await context.route(/google-analytics\.com|googletagmanager\.com|vercel-insights|\/_vercel\/(insights|speed-insights)/, (r) =>
     r.abort(),
   );
-  await context.route("**/*", (r) =>
-    r.request().headers()["next-router-prefetch"] ? r.abort() : r.continue(),
-  );
+  await context.route("**/*", (r) => {
+    const request = r.request();
+    if (request.headers()["next-router-prefetch"]) return r.abort();
+    if (bypass && new URL(request.url()).origin === origin)
+      return r.continue({ headers: { ...request.headers(), ...bypassHeaders } });
+    return r.continue();
+  });
   let i = 0;
   const worker = async () => {
     while (i < list.length) {
