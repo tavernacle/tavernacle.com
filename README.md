@@ -29,8 +29,12 @@ app/
   components/          # Shared UI (Header, Footer, Calendar, ...)
   lib/
     seo.ts             # Site config, pageMetadata() helper, JSON-LD schema generators
+    pages.ts           # Public pages: feeds the sitemap, /llms.txt and Markdown versions
+    markdown.ts        # Markdown versions of pages and /llms.txt
     venue-images.ts    # Venue image manifest
   sitemap.ts           # Generated /sitemap.xml
+  llms.txt/            # /llms.txt for AI agents
+  md/                  # Markdown versions of pages (Accept: text/markdown)
 public/                # Static assets (images, robots.txt, ads.txt)
 scripts/               # Build/maintenance scripts (image optimization, SEO and a11y checks)
 seo/snapshot.json      # What search engines see per page; changes show up in PR diffs
@@ -47,7 +51,7 @@ Avoid hardcoding phone numbers, hours, or capacities into individual pages or th
 
 ## Pages, SEO and accessibility
 
-Every page exports `metadata = pageMetadata({ path, title, description, ... })` from [`app/lib/seo.ts`](app/lib/seo.ts). It sets the page's own canonical URL and complete share tags; Next replaces rather than merges a parent's `openGraph`/`twitter` objects, so pages must not build their own. A new indexable page also goes in [`app/sitemap.ts`](app/sitemap.ts).
+Every page exports `metadata = pageMetadata({ path, title, description, ... })` from [`app/lib/seo.ts`](app/lib/seo.ts). It sets the page's own canonical URL and complete share tags; Next replaces rather than merges a parent's `openGraph`/`twitter` objects, so pages must not build their own. A new public page also goes in [`app/lib/pages.ts`](app/lib/pages.ts), which feeds the sitemap, `/llms.txt` and the Markdown version of each page. Agent and contributor guidance lives in [`AGENTS.md`](AGENTS.md).
 
 CI enforces this. `npm run seo:check` fails on broken pages or links, wrong canonicals, missing titles, descriptions or share tags, accidental `noindex`, pages missing from the sitemap, images without alt text and invalid structured data. It also fails when what search engines see (titles, descriptions, headings, sitemap, redirects) differs from [`seo/snapshot.json`](seo/snapshot.json): if the change is intended, run `npm run build && npm run seo:update` and commit the snapshot, so the PR diff shows the change. After each Vercel deployment, the Accessibility workflow runs axe (WCAG 2.2 AA) on every page at 1280px and 320px.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// SEO guard. Crawls the built site and fails on SEO regressions.
+// SEO and agent-readiness guard. Crawls the built site and fails on regressions.
 //
 //   npm run build && npm run seo:check     check against seo/snapshot.json
 //   npm run seo:update                     accept intentional changes (commit the result)
@@ -9,7 +9,9 @@
 // missing titles/descriptions/share tags, duplicate titles/descriptions, pages
 // missing from the sitemap, accidental noindex, broken internal links and
 // assets, images without alt text, invalid structured data, robots.txt
-// blocking crawlers, and legacy redirects removed from vercel.json.
+// blocking crawlers, and legacy redirects removed from vercel.json. For agents:
+// /llms.txt, Markdown versions of every page for `Accept: text/markdown`,
+// and a Markdown 404.
 //
 // Snapshot check: titles, descriptions, headings, share text, structured data
 // types, sitemap and redirects are recorded in seo/snapshot.json. Any change
@@ -186,8 +188,8 @@ async function run(base) {
       fail(route, `canonical is ${canonicals[0]}, expected ${expectedCanonical} (use pageMetadata({ path }))`);
 
     if (noindex && !NOINDEX_ALLOWED.has(route)) fail(route, `is noindex; only ${[...NOINDEX_ALLOWED].join(", ")} may be`);
-    if (!noindex && !sitemapPaths.has(route)) fail(route, "is indexable but missing from app/sitemap.ts");
-    if (noindex && sitemapPaths.has(route)) fail(route, "is noindex but listed in app/sitemap.ts");
+    if (!noindex && !sitemapPaths.has(route)) fail(route, "is indexable but missing from app/lib/pages.ts (the sitemap)");
+    if (noindex && sitemapPaths.has(route)) fail(route, "is noindex but listed in app/lib/pages.ts (the sitemap)");
 
     if (h1s.length !== 1 || !h1s[0]) fail(route, `needs exactly one non-empty <h1> (found ${h1s.length})`);
 
@@ -268,6 +270,36 @@ async function run(base) {
     if (s !== 200) fail("assets", `${asset} returns ${s}`);
   }
 
+  // agent readiness: llms.txt and Markdown content negotiation
+  const llmsRes = await fetch(base + "/llms.txt");
+  const llms = await llmsRes.text();
+  if (llmsRes.status !== 200 || !llmsRes.headers.get("content-type")?.startsWith("text/plain"))
+    fail("/llms.txt", `status ${llmsRes.status}, content-type ${llmsRes.headers.get("content-type")}`);
+  if (!/^## When to use/m.test(llms)) fail("/llms.txt", "missing its 'When to use' section");
+  for (const route of sitemapPaths) {
+    const url = trimSlash(SITE + (route === "/" ? "" : route));
+    if (!llms.includes(`](${url})`)) fail("/llms.txt", `does not link ${url}`);
+  }
+  for (const route of sitemapPaths) {
+    const res = await fetch(base + route, { headers: { accept: "text/markdown" }, redirect: "manual" });
+    const body = await res.text();
+    const type = res.headers.get("content-type") ?? "";
+    if (res.status !== 200 || !type.startsWith("text/markdown"))
+      fail(route, `Accept: text/markdown returned ${res.status} ${type}`);
+    else if (!/\bAccept\b/i.test(res.headers.get("vary") ?? "")) fail(route, "Markdown response lacks Vary: Accept");
+    else if (!body.includes(`url: ${trimSlash(SITE + (route === "/" ? "" : route))}\n`) || body.length < 200)
+      fail(route, "Markdown version is empty or names the wrong URL");
+  }
+  {
+    const res = await fetch(base + "/seo-check-not-found", { headers: { accept: "text/markdown" } });
+    const type = res.headers.get("content-type") ?? "";
+    if (res.status !== 404 || !type.startsWith("text/markdown") || !(await res.text()).includes("/llms.txt"))
+      fail("404", `Accept: text/markdown should get a Markdown 404 linking /llms.txt (got ${res.status} ${type})`);
+    const html = await fetch(base + "/seo-check-not-found");
+    if (html.status !== 404 || !html.headers.get("content-type")?.startsWith("text/html"))
+      fail("404", `HTML 404 page returned ${html.status} ${html.headers.get("content-type")}`);
+  }
+
   // legacy redirects (served by Vercel, so check the config rather than the server)
   const vercel = JSON.parse(readFileSync("vercel.json", "utf8"));
   const redirects = Object.fromEntries(
@@ -280,6 +312,7 @@ async function run(base) {
 
   return {
     robotsTxt: robots.trim().split(/\r?\n/),
+    llmsTxt: llms.trim().split(/\r?\n/),
     sitemap: [...sitemapPaths].sort(),
     redirects,
     pages,
