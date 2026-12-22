@@ -6,12 +6,6 @@ import ICAL from "ical.js";
 
 const CALENDAR_ID = process.env.GOOGLE_CALENDAR_ID || "r2im3qnkc6i4oq0c6ofsuqubnc@group.calendar.google.com";
 const API_KEY = process.env.GOOGLE_CALENDAR_API_KEY;
-const DISABLE_CACHE = process.env.DISABLE_CACHE === 'true';
-
-// In-memory cache as fallback - also prevents re-processing during the same deployment
-let cachedEvents: any = null;
-let cacheTimestamp = 0;
-const CACHE_DURATION = 6 * 60 * 60 * 1000; // 6 hours in milliseconds (matching revalidate)
 
 /**
  * Fetch events using Google Calendar API (preferred method)
@@ -228,15 +222,11 @@ async function fetchEventsFromICal() {
 }
 
 /**
- * The next events (at most 30), newest data first from an in-memory cache.
- * Throws if neither the Calendar API nor the iCal feed can be read.
+ * The next events (at most 30), read fresh on every call; callers are cached
+ * by Next (revalidate) instead. Throws if neither the Calendar API nor the
+ * iCal feed can be read.
  */
 export async function getUpcomingEvents() {
-  const cacheNow = Date.now();
-  if (!DISABLE_CACHE && cachedEvents && cacheNow - cacheTimestamp < CACHE_DURATION) {
-    return cachedEvents;
-  }
-
   let events: any[] = [];
   if (API_KEY) {
     try {
@@ -250,10 +240,5 @@ export async function getUpcomingEvents() {
   }
 
   // Limit to the next 30 events to keep pages and responses small.
-  const limitedEvents = events.slice(0, 30);
-  if (!DISABLE_CACHE) {
-    cachedEvents = limitedEvents;
-    cacheTimestamp = Date.now();
-  }
-  return limitedEvents;
+  return events.slice(0, 30);
 }

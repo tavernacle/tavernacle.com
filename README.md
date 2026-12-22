@@ -65,8 +65,8 @@ None are required for local development. The following are read at runtime (set 
 
 | Variable | Used by | Notes |
 | --- | --- | --- |
-| `GOOGLE_CALENDAR_API_KEY` | `app/api/events` | Required to fetch live events |
-| `GOOGLE_CALENDAR_ID` | `app/api/events` | Optional; falls back to the default calendar |
+| `GOOGLE_CALENDAR_API_KEY` | `app/lib/events.ts` | Required to fetch live events |
+| `GOOGLE_CALENDAR_ID` | `app/lib/events.ts` | Optional; falls back to the default calendar |
 | `DISABLE_CACHE` | `app/api/events` | Set to `true` to bypass the events cache |
 | `CRON_SECRET` | `app/api/events/revalidate` | Authorizes cache revalidation requests |
 | `NEXT_PUBLIC_GA_ID` | `app/layout.tsx` | Enables Google Analytics when set |
