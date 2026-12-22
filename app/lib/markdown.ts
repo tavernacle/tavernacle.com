@@ -4,6 +4,7 @@
 // second copy of the content that could drift from it.
 
 import TurndownService from "turndown";
+import { getUpcomingEvents } from "./events";
 import { pages } from "./pages";
 import { siteConfig } from "./seo";
 
@@ -69,13 +70,10 @@ type CalendarEvent = {
   end?: { dateTime?: string; date?: string };
 };
 
-/** The live event list, since the schedule page renders it in the browser. */
-async function upcomingEvents(origin: string): Promise<string> {
+/** The event list, since the schedule page renders it in the browser. */
+async function upcomingEvents(): Promise<string> {
   try {
-    const res = await fetch(`${origin}/api/events`, { headers: { accept: "application/json" } });
-    if (!res.ok) return "";
-    const data = (await res.json()) as CalendarEvent[];
-    const items = Array.isArray(data) ? data : [];
+    const items = (await getUpcomingEvents()) as CalendarEvent[];
     const when = new Intl.DateTimeFormat("en-US", {
       timeZone: "America/Denver",
       weekday: "short",
@@ -154,7 +152,7 @@ export async function renderMarkdownPage(
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 
-  const events = path === "/schedule" ? await upcomingEvents(origin) : "";
+  const events = path === "/schedule" ? await upcomingEvents() : "";
 
   const yaml = (s: string) => JSON.stringify(s);
   const body = [

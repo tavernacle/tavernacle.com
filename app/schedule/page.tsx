@@ -1,6 +1,7 @@
 import Calendar from "../components/Calendar";
 import { Clock, Music, Mic } from "lucide-react";
 import { pageMetadata } from "../lib/seo";
+import { getUpcomingEvents } from "../lib/events";
 
 // Revalidate every 6 hours to match the events API cache
 export const revalidate = 21600;
@@ -27,7 +28,14 @@ export const metadata = pageMetadata({
   },
 });
 
-export default function SchedulePage() {
+export default async function SchedulePage() {
+  // Rendered with the page (revalidated with it), so the calendar never fetches
+  // in the browser. null when the calendar can't be read right now.
+  const events = await getUpcomingEvents().catch((error) => {
+    console.error("Error fetching calendar events:", error);
+    return null;
+  });
+
   return (
     <div>
 
@@ -196,7 +204,7 @@ export default function SchedulePage() {
 
             {/* Main Content - Events - Always on the right, spans 2 columns on desktop */}
             <div className="lg:col-span-2">
-              <Calendar />
+              <Calendar events={events ?? []} unavailable={events === null} />
             </div>
           </div>
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import {
   Calendar as CalendarIcon,
   Clock,
@@ -9,7 +9,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 
-interface CalendarEvent {
+export interface CalendarEvent {
   id: string;
   summary: string;
   description?: string;
@@ -24,14 +24,29 @@ interface CalendarEvent {
   location?: string;
 }
 
+const noop = () => () => {};
+
 interface GroupedEvents {
   [date: string]: CalendarEvent[];
 }
 
-export default function Calendar() {
-  const [events, setEvents] = useState<CalendarEvent[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+// Events come from the server with the page, not from a fetch in the browser:
+// a page kept open (or restored by Back) across a deploy then still has data
+// in the shape its own code expects. Rendering waits until mount because dates
+// are shown in the visitor's timezone and "this week" depends on their clock.
+export default function Calendar({
+  events,
+  unavailable = false,
+}: {
+  events: CalendarEvent[];
+  unavailable?: boolean;
+}) {
+  // false while rendering on the server and hydrating, true after.
+  const mounted = useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  );
   const [currentWeek, setCurrentWeek] = useState(0);
 
   // Scroll to top of calendar section, including the date header
@@ -72,23 +87,6 @@ export default function Calendar() {
       scrollToTop();
     }, 100);
   };
-
-  useEffect(() => {
-    async function fetchEvents() {
-      try {
-        const response = await fetch("/api/events");
-        if (!response.ok) throw new Error("Failed to fetch events");
-        const data: CalendarEvent[] = await response.json();
-        setEvents(Array.isArray(data) ? data : []);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load events");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchEvents();
-  }, []);
 
   // Group events by date
   const groupEventsByDate = (events: CalendarEvent[]): GroupedEvents => {
@@ -328,7 +326,7 @@ export default function Calendar() {
     return date.toLocaleDateString("en-US", { month: "short" }).toUpperCase();
   };
 
-  if (loading) {
+  if (!mounted) {
     return (
       <div className="space-y-8">
         {/* Week Title Skeleton */}
@@ -370,7 +368,7 @@ export default function Calendar() {
     );
   }
 
-  if (error) {
+  if (unavailable) {
     return (
       <div className="text-center py-20">
         <CalendarIcon className="w-12 h-12 text-foreground/30 mx-auto mb-4" />

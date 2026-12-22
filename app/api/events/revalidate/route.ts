@@ -14,8 +14,9 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    // Revalidate the events route
+    // Revalidate everything that shows events
     revalidatePath('/api/events');
+    revalidatePath('/schedule');
     
     // Also trigger a fetch to warm the cache
     const baseUrl = request.nextUrl.origin;
