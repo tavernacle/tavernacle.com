@@ -28,13 +28,19 @@ export const metadata = pageMetadata({
   },
 });
 
-export default async function SchedulePage() {
-  // Rendered with the page (revalidated with it), so the calendar never fetches
-  // in the browser. null when the calendar can't be read right now.
+// Events are read with the page (revalidated with it), so the calendar never
+// fetches in the browser. events is null when the calendar can't be read.
+async function loadEvents() {
+  const renderedAt = Date.now();
   const events = await getUpcomingEvents().catch((error) => {
     console.error("Error fetching calendar events:", error);
     return null;
   });
+  return { events, renderedAt };
+}
+
+export default async function SchedulePage() {
+  const { events, renderedAt } = await loadEvents();
 
   return (
     <div>
@@ -204,7 +210,11 @@ export default async function SchedulePage() {
 
             {/* Main Content - Events - Always on the right, spans 2 columns on desktop */}
             <div className="lg:col-span-2">
-              <Calendar events={events ?? []} unavailable={events === null} />
+              <Calendar
+                events={events ?? []}
+                renderedAt={renderedAt}
+                unavailable={events === null}
+              />
             </div>
           </div>
         </div>
