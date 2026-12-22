@@ -68,7 +68,7 @@ None are required for local development. The following are read at runtime (set 
 | `GOOGLE_CALENDAR_API_KEY` | `app/api/events` | Required to fetch live events |
 | `GOOGLE_CALENDAR_ID` | `app/api/events` | Optional; falls back to the default calendar |
 | `DISABLE_CACHE` | `app/api/events` | Set to `true` to bypass the events cache |
-| `CRON_SECRET` | `app/api/events/revalidate` | Authorizes cache revalidation requests |
+| `CRON_SECRET` | `app/api/events/revalidate` | Required in production: Vercel Cron sends it as a bearer token. Without it the endpoint refuses every caller |
 | `NEXT_PUBLIC_GA_ID` | `app/layout.tsx` | Enables Google Analytics when set |
 | `VERCEL_PROJECT_PRODUCTION_URL` | `layout.tsx`, `sitemap.ts` | Provided automatically by Vercel |
 
