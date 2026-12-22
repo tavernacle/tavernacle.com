@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { pages } from "./app/lib/pages";
 
 // Legacy URL redirects, long-lived cache headers for static assets and the
 // revalidation cron live in vercel.json. The apex -> www redirect is handled by
@@ -12,7 +13,27 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
+// Markdown content negotiation: requests whose Accept header asks for
+// text/markdown get the Markdown version of a page from app/md. Anything that
+// would otherwise 404 falls back to the same route, which answers with a
+// Markdown 404. Everything else keeps serving HTML.
+const wantsMarkdown = {
+  has: [{ type: "header" as const, key: "accept", value: ".*text/markdown.*" }],
+};
+
 const nextConfig: NextConfig = {
+  async rewrites() {
+    return {
+      beforeFiles: pages.map(({ path }) => ({
+        source: path,
+        destination: path === "/" ? "/md" : `/md${path}`,
+        ...wantsMarkdown,
+      })),
+      afterFiles: [],
+      fallback: [{ source: "/:path*", destination: "/md/:path*", ...wantsMarkdown }],
+    };
+  },
+
   poweredByHeader: false,
 
   compiler: {
