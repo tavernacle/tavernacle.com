@@ -2,22 +2,39 @@ name: Dependabot auto-merge
 on: pull_request
 
 permissions:
-  contents: write
+  contents: read
   pull-requests: write
 
 jobs:
   dependabot:
     runs-on: ubuntu-latest
-    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'tavernacle/tavernacle.com'
+    # github.actor must also be Dependabot: if anyone else pushes to a Dependabot
+    # branch, this job is skipped (and Dependabot secrets are not exposed anyway).
+    if: >-
+      github.repository == 'tavernacle/tavernacle.com' &&
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.user.login == 'dependabot[bot]'
     steps:
       - name: Dependabot metadata
         id: metadata
         uses: dependabot/fetch-metadata@v3
         with:
           github-token: "${{ secrets.GITHUB_TOKEN }}"
-      - name: Enable auto-merge for Dependabot PRs
+
+      # Branch protection requires a code owner (@syntaqx) approval. This uses a
+      # fine-grained token owned by @syntaqx (Pull requests: read & write on this
+      # repo only), stored as the Dependabot secret DEPENDABOT_APPROVER_TOKEN.
+      # Major updates are left for a manual review.
+      - name: Approve minor and patch updates
+        if: steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor'
+        run: gh pr review --approve --body "Auto-approved ${{ steps.metadata.outputs.update-type }} update. Merges once CI passes." "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.DEPENDABOT_APPROVER_TOKEN }}
+
+      - name: Enable auto-merge
         if: steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor'
         run: gh pr merge --auto --merge "$PR_URL"
         env:
-          PR_URL: ${{github.event.pull_request.html_url}}
-          GH_TOKEN: ${{secrets.GITHUB_TOKEN}}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
