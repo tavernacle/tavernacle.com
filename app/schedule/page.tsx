@@ -8,9 +8,9 @@ export const revalidate = 21600;
 
 export const metadata = pageMetadata({
   path: "/schedule",
-  title: "Events & Schedule - Live Music Calendar",
+  title: "Events & Schedule: Live Music Calendar",
   description:
-    "Check out tonight's live entertainment at Tavernacle Social Club! Dueling pianos, karaoke nights, and special events. Your guide to the best nightlife in downtown Salt Lake City. Open 6pm-1am daily.",
+    "Tonight's live entertainment at Tavernacle Social Club: dueling pianos, karaoke and special events in downtown Salt Lake City, every night of the week.",
   keywords: [
     "Salt Lake City events",
     "SLC nightlife calendar",
@@ -68,7 +68,7 @@ export default async function SchedulePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-12">
             <h1 className="text-5xl sm:text-6xl md:text-7xl font-black mb-6">
-              <span className="text-[#f7931e]">Events &</span>
+              <span className="text-[#f7931e]">Events &</span>{" "}
               <br />
               <span className="text-foreground">Schedule</span>
             </h1>

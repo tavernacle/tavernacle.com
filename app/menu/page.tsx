@@ -13,9 +13,9 @@ import { pageMetadata } from "../lib/seo";
 
 export const metadata = pageMetadata({
   path: "/menu",
-  title: "Drinks Menu - Local Beers & Drinks at SLC's Best Bar",
+  title: "Drinks Menu: Local Beers on Tap",
   description:
-    "Explore Tavernacle Social Club's drink menu at Salt Lake City's best bar featuring local Utah beers on tap, drinks, wine, and spirits. Downtown SLC's premier dueling piano bar and top-rated music bar.",
+    "Local Utah beers on tap, drinks, wine and spirits at Tavernacle Social Club, downtown Salt Lake City's dueling piano bar.",
   keywords: [
     "Tavernacle drinks menu",
     "Salt Lake City beer",

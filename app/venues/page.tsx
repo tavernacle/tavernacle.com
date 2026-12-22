@@ -13,9 +13,9 @@ import { pageMetadata } from "../lib/seo";
 
 export const metadata = pageMetadata({
   path: "/venues",
-  title: "Private Event Venues - Three Unique Spaces for Your Celebration",
+  title: "Private Event Venues in Downtown SLC",
   description:
-    "Host your next event at Tavernacle Social Club! Three unique venues in downtown Salt Lake City perfect for private parties, corporate events, weddings, and celebrations. Accommodating groups of all sizes with full service bar and catering.",
+    "Three private event spaces at Tavernacle Social Club in downtown Salt Lake City for parties, corporate events and weddings, with a full bar and catering.",
   keywords: [
     "private event venue Salt Lake City",
     "party venue downtown SLC",
@@ -65,7 +65,7 @@ export default function VenuesPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center">
             <h1 className="text-5xl sm:text-6xl md:text-7xl font-black mb-6">
-              <span className="text-[#f7931e]">Your Party,</span>
+              <span className="text-[#f7931e]">Your Party,</span>{" "}
               <br />
               <span className="text-foreground">Your Way</span>
             </h1>

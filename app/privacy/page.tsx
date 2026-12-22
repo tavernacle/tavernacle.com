@@ -5,7 +5,7 @@ export const metadata = pageMetadata({
   path: "/privacy",
   title: "Privacy Policy",
   description:
-    "Privacy Policy for The Tavernacle Social Club. Learn what information we collect through our website and reservation form, how we use it, and how we protect your mobile phone number and SMS opt-in data.",
+    "What The Tavernacle Social Club collects through its website and reservation form, how we use it, and how we protect your phone number and SMS consent.",
 });
 
 export default function PrivacyPage() {

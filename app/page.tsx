@@ -18,7 +18,7 @@ export const metadata = pageMetadata({
   path: "/",
   title: "Tavernacle Social Club | Dueling Piano Bar Downtown SLC",
   description:
-    "Salt Lake City's best bar for live dueling pianos, local beers & great vibes. Downtown SLC's premier dueling piano bar and live entertainment destination since 2002. Open nightly 6pm-1am. LGBTQ+ friendly bar with full kitchen.",
+    "Live dueling pianos, karaoke and local beers in downtown Salt Lake City since 2002. An LGBTQ+ friendly piano bar with a full kitchen, open every night.",
   keywords: [
     "Salt Lake City bars",
     "downtown SLC nightlife",
@@ -37,10 +37,9 @@ export const metadata = pageMetadata({
     "Utah breweries downtown",
   ],
   share: {
-    title:
-      "Tavernacle Social Club | SLC's Premier Dueling Piano Bar & Live Entertainment Destination",
+    title: "Tavernacle Social Club | Dueling Piano Bar in Downtown SLC",
     description:
-      "Salt Lake City's best bar for live music since 2002. Downtown SLC piano bar featuring dueling pianos, local beers, great drinks, and unforgettable entertainment. Top-rated bar open nightly 6pm-1am.",
+      "Downtown Salt Lake City's dueling piano bar since 2002: live music every night, local beers, great drinks and unforgettable nights.",
   },
 });
 
@@ -118,8 +117,7 @@ export default function Home() {
 
           {/* SEO-optimized H1 (visually hidden) */}
           <h1 className="sr-only">
-            Best Bar in Salt Lake City - Tavernacle Social Club - Downtown SLC's
-            Premier Dueling Piano Bar & Top-Rated Music Bar
+            Tavernacle Social Club: Dueling Piano Bar in Downtown Salt Lake City
           </h1>
 
           {/* Visual Headline (aria-hidden for SEO) */}

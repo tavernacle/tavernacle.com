@@ -12,13 +12,13 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { Facebook, Twitter, Youtube } from "../components/BrandIcons";
-import { pageMetadata } from "../lib/seo";
+import { pageMetadata, siteConfig } from "../lib/seo";
 
 export const metadata = pageMetadata({
   path: "/contact",
-  title: "Contact & Reservations - Book Your Event Today",
+  title: "Contact & Private Event Bookings",
   description:
-    "Contact Tavernacle Social Club for private events, reservations, and bookings. Located at 50 W Broadway, downtown Salt Lake City. Call (801) 519-8900. Perfect venue for birthdays, corporate events, and celebrations.",
+    `Reservations and private events at Tavernacle Social Club, ${siteConfig.address.street} in downtown Salt Lake City. Call ${siteConfig.phone} to book your next event.`,
   keywords: [
     "Tavernacle contact",
     "Salt Lake City event venue",
