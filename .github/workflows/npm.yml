@@ -31,6 +31,9 @@ jobs:
       - name: Lint code
         run: npm run lint
 
+      - name: Type check (TypeScript 7)
+        run: npm run typecheck
+
   build:
     runs-on: ubuntu-latest
     steps:
