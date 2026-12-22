@@ -1,4 +1,3 @@
-import Header from "../components/Header";
 import {
   Wine,
   UtensilsCrossed,
@@ -10,9 +9,10 @@ import {
   Beef,
 } from "lucide-react";
 import Link from "next/link";
-import { Metadata } from "next";
+import { pageMetadata } from "../lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/menu",
   title: "Drinks Menu - Local Beers & Drinks at SLC's Best Bar",
   description:
     "Explore Tavernacle Social Club's drink menu at Salt Lake City's best bar featuring local Utah beers on tap, drinks, wine, and spirits. Downtown SLC's premier dueling piano bar and top-rated music bar.",
@@ -25,17 +25,17 @@ export const metadata: Metadata = {
     "dueling piano bar drinks",
     "Utah breweries",
   ],
-  openGraph: {
-    title: "Drinks Menu - Tavernacle Social Club | Best Bar in SLC",
+  share: {
+    title:
+      "Drinks Menu - Tavernacle Social Club | Best Bar in SLC",
     description:
       "Local Utah beers on tap, drinks, and premium spirits at Salt Lake City's best bar and original dueling piano bar.",
   },
-};
+});
 
 export default function MenuPage() {
   return (
     <div>
-      <Header />
 
       {/* Hero Section */}
       <div className="relative pt-32 pb-8 overflow-hidden">

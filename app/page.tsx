@@ -1,4 +1,3 @@
-import Header from "./components/Header";
 import {
   Music,
   UtensilsCrossed,
@@ -13,10 +12,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { siteConfig } from "./lib/seo";
-import { Metadata } from "next";
+import { siteConfig, pageMetadata } from "./lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/",
   title: "Tavernacle Social Club | Dueling Piano Bar Downtown SLC",
   description:
     "Salt Lake City's best bar for live dueling pianos, local beers & great vibes. Downtown SLC's premier dueling piano bar and live entertainment destination since 2002. Open nightly 6pm-1am. LGBTQ+ friendly bar with full kitchen.",
@@ -37,26 +36,17 @@ export const metadata: Metadata = {
     "local beer Salt Lake City",
     "Utah breweries downtown",
   ],
-  openGraph: {
+  share: {
     title:
       "Tavernacle Social Club | SLC's Premier Dueling Piano Bar & Live Entertainment Destination",
     description:
       "Salt Lake City's best bar for live music since 2002. Downtown SLC piano bar featuring dueling pianos, local beers, great drinks, and unforgettable entertainment. Top-rated bar open nightly 6pm-1am.",
-    images: [
-      {
-        url: "/opengraph-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Tavernacle Social Club - Salt Lake City's Premier Dueling Piano Bar",
-      },
-    ],
   },
-};
+});
 
 export default function Home() {
   return (
     <div>
-      <Header />
 
       {/* Hero Section */}
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden">

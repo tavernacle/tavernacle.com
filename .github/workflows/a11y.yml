@@ -1,0 +1,59 @@
+name: Accessibility
+
+# Once Vercel finishes a deployment (a PR's preview, or production), run axe
+# against it: every page in the sitemap plus the 404 page, at 1280px and 320px.
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  # Vercel's deployment carries only the commit SHA, so ask which PR it is.
+  gate:
+    if: github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      branch: ${{ steps.pr.outputs.branch }}
+    steps:
+      - id: pr
+        run: echo "branch=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '.[0].head.ref // ""')" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.deployment.sha }}
+
+  axe:
+    name: Accessibility (${{ matrix.shard }}/4)
+    needs: gate
+    # Each change is checked once: a PR on its preview, and production only for
+    # what had no preview check (Dependabot merges and direct pushes).
+    if: >-
+      github.event.deployment.environment == 'Production' &&
+      (needs.gate.outputs.branch == '' || startsWith(needs.gate.outputs.branch, 'dependabot/')) ||
+      github.event.deployment.environment != 'Production' &&
+      !startsWith(needs.gate.outputs.branch, 'dependabot/')
+    runs-on: ubuntu-latest
+    # axe is CPU-bound: four runners finish in about a third of one's time.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    timeout-minutes: 20
+    env:
+      # Event data goes through the environment, never straight into a script.
+      TARGET: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+      # Previews sit behind Vercel Deployment Protection.
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+      # The runner image ships Chrome, which is faster than installing
+      # Playwright's own Chromium and its apt dependencies.
+      CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run a11y -- "$TARGET" --shard ${{ matrix.shard }}/4

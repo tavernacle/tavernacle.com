@@ -49,3 +49,8 @@ jobs:
 
       - name: Build site
         run: npm run build
+
+      # Crawls the built site: canonical URLs, titles, descriptions, share tags,
+      # sitemap, robots.txt, broken links, alt text, and seo/snapshot.json.
+      - name: SEO check
+        run: npm run seo:check

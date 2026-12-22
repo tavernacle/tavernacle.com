@@ -4,10 +4,12 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import Footer from "./components/Footer";
+import Header from "./components/Header";
 import GoogleAnalytics from "./components/GoogleAnalytics";
 import {
   generateLocalBusinessSchema,
   generateOrganizationSchema,
+  defaultShareImage,
   siteConfig,
 } from "./lib/seo";
 
@@ -80,27 +82,14 @@ export const metadata: Metadata = {
       "Tavernacle Social Club | Salt Lake City's Premier Dueling Piano Bar & Best Bar Downtown",
     description:
       "Downtown SLC's best bar for live music! Top-rated piano bar featuring dueling pianos, local beers, and great drinks. This iconic bar has provided unforgettable entertainment since 2002. Open nightly 6pm-1am at 50 W Broadway.",
-    images: [
-      {
-        url: "/opengraph-image.jpg",
-        width: 600,
-        height: 300,
-        alt: "Tavernacle Social Club - Salt Lake City's Premier Dueling Piano Bar",
-      },
-      {
-        url: "/logo.webp",
-        width: 600,
-        height: 200,
-        alt: "Tavernacle Social Club Logo",
-      },
-    ],
+    images: [defaultShareImage],
   },
   twitter: {
     card: "summary_large_image",
     title: "Tavernacle Social Club | Downtown SLC's Best Dueling Piano Bar",
     description:
       "Salt Lake City's top-rated bar for live dueling pianos, local beers & great vibes! This premier dueling piano bar and live entertainment destination has been SLC's favorite since 2002. 50 W Broadway, SLC.",
-    images: ["/opengraph-image.jpg"],
+    images: [defaultShareImage.url],
     creator: "@tavernacleclub",
   },
   robots: {
@@ -114,16 +103,10 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  alternates: {
-    canonical: "/",
-  },
   icons: {
     icon: "/favicon.png",
     shortcut: "/favicon.png",
     apple: "/favicon.png",
-  },
-  verification: {
-    google: "your-google-verification-code", // TODO: Add Google Search Console verification
   },
 };
 
@@ -143,15 +126,6 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `:root{--background:#0a0a0a;--foreground:#ededed;--accent:#f7931e;--accent-hover:#ff6b35;--card-bg:rgba(255,255,255,0.05);--border-color:rgba(255,255,255,0.1)}body{background:var(--background);color:var(--foreground);font-family:var(--font-geist-sans),-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;margin:0}`,
           }}
-        />
-
-        {/* Preload critical fonts */}
-        <link
-          rel="preload"
-          href="/_next/static/media/geist-sans.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
         />
 
         {/* Critical resource hints - preconnect for immediate connections */}
@@ -202,7 +176,14 @@ export default function RootLayout({
         {process.env.NEXT_PUBLIC_GA_ID && (
           <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
         )}
-        {children}
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-md focus:bg-[#f7931e] focus:px-4 focus:py-2 focus:font-semibold focus:text-black"
+        >
+          Skip to content
+        </a>
+        <Header />
+        <main id="main">{children}</main>
         <Footer />
         <SpeedInsights />
         <Analytics />

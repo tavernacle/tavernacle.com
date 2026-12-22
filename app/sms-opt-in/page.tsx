@@ -1,21 +1,17 @@
-import Header from "../components/Header";
 import Link from "next/link";
-import { Metadata } from "next";
+import { pageMetadata } from "../lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/sms-opt-in",
   title: "SMS Reservation Updates — Opt-In Example",
   description:
     "Example of The Tavernacle Social Club's optional SMS opt-in, collected within our online reservation form. Consent is optional, never pre-selected, and not required to make a reservation.",
-  alternates: {
-    canonical: "/sms-opt-in",
-  },
-  robots: { index: false, follow: true },
-};
+  noindex: true,
+});
 
 export default function SmsOptInPage() {
   return (
     <div>
-      <Header />
 
       {/* Hero Section */}
       <div className="relative pt-32 pb-12 overflow-hidden">

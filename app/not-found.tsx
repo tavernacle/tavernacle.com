@@ -1,11 +1,9 @@
 import Link from "next/link";
-import Header from "./components/Header";
 import { Home, Calendar, UtensilsCrossed } from "lucide-react";
 
 export default function NotFound() {
   return (
     <div className="min-h-screen bg-black">
-      <Header />
 
       {/* Background Effects */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">

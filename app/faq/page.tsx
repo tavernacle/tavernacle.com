@@ -1,4 +1,3 @@
-import Header from "../components/Header";
 import {
   ChevronDown,
   MapPin,
@@ -11,10 +10,10 @@ import {
   Car,
   Phone,
 } from "lucide-react";
-import { Metadata } from "next";
-import { generateFAQSchema } from "../lib/seo";
+import { generateFAQSchema, pageMetadata } from "../lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/faq",
   title: "FAQ - Frequently Asked Questions About Our Piano Bar & Venue",
   description:
     "Got questions? Find answers about Tavernacle Social Club's hours, parking, reservations, events, dress code, and more. Located in downtown Salt Lake City at 50 W Broadway.",
@@ -26,12 +25,13 @@ export const metadata: Metadata = {
     "bar reservations Salt Lake City",
     "event venue FAQ",
   ],
-  openGraph: {
-    title: "FAQ - Tavernacle Social Club",
+  share: {
+    title:
+      "FAQ - Tavernacle Social Club",
     description:
       "Everything you need to know about visiting Salt Lake City's premier dueling piano bar.",
   },
-};
+});
 
 const faqs = [
   {
@@ -198,7 +198,6 @@ export default function FAQPage() {
 
   return (
     <div>
-      <Header />
 
       {/* Add FAQ Schema */}
       <script

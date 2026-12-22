@@ -1,10 +1,10 @@
-import Header from "../components/Header";
 import { Music, Mic2, Sparkles } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { Metadata } from "next";
+import { pageMetadata } from "../lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/shows",
   title: "Live Shows & Performers - Dueling Pianos Every Night",
   description:
     "Experience live dueling piano shows at Tavernacle Social Club! Meet our talented performers bringing energy and entertainment to downtown Salt Lake City every night. Request your favorite songs and sing along!",
@@ -16,17 +16,17 @@ export const metadata: Metadata = {
     "live music entertainment Utah",
     "piano show downtown SLC",
   ],
-  openGraph: {
-    title: "Live Piano Shows - Tavernacle Social Club",
+  share: {
+    title:
+      "Live Piano Shows - Tavernacle Social Club",
     description:
       "Incredible live dueling piano performances every night in downtown Salt Lake City. Request songs and be part of the show!",
   },
-};
+});
 
 export default function ShowsPage() {
   return (
     <div>
-      <Header />
 
       {/* Hero Section */}
       <div className="relative pt-32 pb-12 overflow-hidden">
@@ -313,9 +313,9 @@ export default function ShowsPage() {
               <div className="border-l-4 border-[#f7931e] pl-6">
                 <div className="flex items-center gap-3 mb-3">
                   <Sparkles className="w-6 h-6 text-[#f7931e]" />
-                  <h4 className="text-xl font-bold text-[#f7931e]">
+                  <h3 className="text-xl font-bold text-[#f7931e]">
                     THE JACKPOT IS RISING!
-                  </h4>
+                  </h3>
                 </div>
                 <p className="text-foreground/70 leading-relaxed">
                   We start the pot at $200. If nobody wins, it rolls over and

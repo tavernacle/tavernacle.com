@@ -1,11 +1,13 @@
 // SEO utility functions and structured data generators
 
+import type { Metadata } from "next";
+
 export const siteConfig = {
   name: "Tavernacle Social Club",
   description:
     "Salt Lake City's best bar - an eclectic dueling piano bar in downtown SLC featuring live music, great drinks, and unforgettable nights. Top-rated bar and music venue since 2002.",
   url: "https://www.tavernacle.com",
-  ogImage: "/og-image.jpg",
+  ogImage: "/opengraph-image.jpg",
   phone: "(801) 519-8900",
   email: "info@tavernacle.com",
   address: {
@@ -31,6 +33,67 @@ export const siteConfig = {
     youtube: "https://www.youtube.com/user/tavernaclesocialclub",
   },
 };
+
+// Share image used for Open Graph and Twitter cards (app/opengraph-image.jpg).
+export const defaultShareImage = {
+  url: siteConfig.ogImage,
+  width: 600,
+  height: 300,
+  alt: "Tavernacle Social Club - Salt Lake City's Premier Dueling Piano Bar",
+};
+
+type PageSeo = {
+  /** The page's own URL path, e.g. "/about". Becomes its canonical URL. */
+  path: "/" | `/${string}`;
+  title: string;
+  description: string;
+  keywords?: string[];
+  /** Optional different title/description for social shares. */
+  share?: { title?: string; description?: string };
+  /** Keep the page out of search results (still follows its links). */
+  noindex?: boolean;
+};
+
+/**
+ * Metadata for a page. Every page should export `metadata = pageMetadata({...})`
+ * so it gets its own canonical URL and complete Open Graph/Twitter tags; Next
+ * replaces a parent's `openGraph`/`twitter` objects rather than merging them.
+ */
+export function pageMetadata({
+  path,
+  title,
+  description,
+  keywords,
+  share,
+  noindex,
+}: PageSeo): Metadata {
+  const shareTitle = share?.title ?? title;
+  const shareDescription = share?.description ?? description;
+
+  return {
+    title,
+    description,
+    keywords,
+    alternates: { canonical: path },
+    openGraph: {
+      type: "website",
+      locale: "en_US",
+      siteName: siteConfig.name,
+      url: path,
+      title: shareTitle,
+      description: shareDescription,
+      images: [defaultShareImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: shareTitle,
+      description: shareDescription,
+      images: [defaultShareImage.url],
+      creator: "@tavernacleclub",
+    },
+    ...(noindex && { robots: { index: false, follow: true } }),
+  };
+}
 
 // Generate Local Business Schema
 export function generateLocalBusinessSchema() {
